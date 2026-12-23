@@ -86,3 +86,26 @@ test("buscar: vazio e desconhecido", () => {
   assert.equal(DADOS.buscar("   ").status, "vazio");
   assert.equal(DADOS.buscar("cidade que nao existe").status, "nao_encontrado");
 });
+
+// o resultado vem de outro contexto (vm): JSON para comparar só os valores
+const sugestoes = (texto, opcoes) => JSON.parse(JSON.stringify(DADOS.sugerir(texto, opcoes)));
+
+test("sugerir: erros de grafia comuns", () => {
+  assert.deepEqual(sugestoes("Florianopolos"), [{ nome: "Florianópolis", uf: "SC" }]);
+  assert.equal(sugestoes("belo horisonte")[0].nome, "Belo Horizonte");
+  assert.equal(sugestoes("campians")[0].nome, "Campinas"); // letras trocadas
+  assert.equal(sugestoes("belorizonte")[0].nome, "Belo Horizonte"); // duas letras
+});
+
+test("sugerir: no modo estrito só vale uma letra errada", () => {
+  assert.equal(sugestoes("belo horisonte", { estrito: true })[0].nome, "Belo Horizonte");
+  assert.deepEqual(sugestoes("belorizonte", { estrito: true }), []);
+});
+
+test("sugerir: respeita a UF, não chuta em nome curto nem inexistente", () => {
+  assert.deepEqual(sugestoes("Florianopolos", { uf: "SP" }), []);
+  assert.deepEqual(sugestoes("bom jezus rs"), [{ nome: "Bom Jesus", uf: "RS" }]);
+  assert.equal(sugestoes("bom jezus")[0].uf, null); // há vários: o jogo pede a UF
+  assert.deepEqual(sugestoes("xpto"), []);
+  assert.deepEqual(sugestoes("cidade que nao existe"), []);
+});

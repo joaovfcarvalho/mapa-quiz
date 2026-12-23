@@ -36,6 +36,11 @@ resultado vira uma linha de emojis para compartilhar (🟩 até 50 km, 🟨 até
 dias seguidos vencidos formam a sequência 🔥. O sorteio é determinístico
 (semente = número do dia desde 1º/9/2026), então não depende de servidor.
 
+O texto compartilhado leva o link `mapaquiz.com.br/#diario`, que abre direto o
+desafio da data em que for aberto. No fim, a tela mostra os seus números (dias
+jogados, acertos, melhor sequência e em quantos palpites você costuma achar) e
+convida para o Cerco do município secreto.
+
 ## Modos de jogo
 
 **1. Círculos por distância** — chute cidades; cada palpite cobre todos os
@@ -363,6 +368,9 @@ habitantes, 0,004% do país) que perdem a geometria na limpeza topológica.
 
 - Digite o nome da cidade e aperte Enter. Acentos, maiúsculas, hífens e até
   espaços são ignorados (`sao jose dos campos` e `riodejaneiro` funcionam).
+- Errou a grafia? O jogo pergunta "Você quis dizer…?" e o nome sugerido já
+  vale como palpite. Nos modos em que lembrar o nome é o jogo (Top N, Faixas,
+  Maratona e os de divisas), só com uma letra de diferença.
 - Se houver mais de um município com o mesmo nome, especifique a UF:
   `Bom Jesus, RS` (ou `bom jesus rs`).
 - Zoom pelos botões +/− no canto do mapa ou pela roda do mouse; arrastar

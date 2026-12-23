@@ -358,6 +358,19 @@ main {
 #feedback { font-size: 13px; line-height: 1.45; min-height: 17px; color: var(--texto-suave); }
 #feedback.ok { color: var(--ok); font-weight: 600; }
 #feedback.erro { color: var(--ruim); }
+/* "Você quis dizer…?": o nome sugerido já é o palpite */
+#feedback .sugestao {
+  margin: 2px 0;
+  padding: 6px 10px;
+  font: inherit;
+  font-weight: 650;
+  color: var(--ouro-claro);
+  background: none;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  cursor: pointer;
+}
+@media (pointer: coarse) { #feedback .sugestao { min-height: 40px; } }
 
 /* pergunta do modo "Onde fica?" (clique no mapa) */
 #alvo-clique {
@@ -720,7 +733,8 @@ main {
 
 /* --zoom (definido pelo JS) = fração do mapa visível; multiplicar tamanhos
    por ele mantém traços, pontos e letras com o mesmo tamanho na tela em
-   qualquer nível de zoom. */
+   qualquer nível de zoom. --marca e --letra são o mesmo fator, ampliado em
+   tela pequena para os pontos da partida e os nomes (ajustarMarcas). */
 .estado { fill: #f3ede2; stroke: #b8ab93; stroke-width: .7; vector-effect: non-scaling-stroke; }
 
 .cidade { fill: #c2b7a4; opacity: .5; pointer-events: none; r: calc(1.2px * var(--zoom, 1)); }
@@ -728,17 +742,17 @@ main {
 /* pontos descobertos: a cor de preenchimento vem inline do JS (população);
    o contorno fino dá contraste sobre qualquer fundo */
 .cidade.coberta { fill: var(--verde); opacity: .95; pointer-events: auto; r: calc(1.6px * var(--zoom, 1)); }
-.cidade.centro-palpite { fill: var(--azul-escuro); opacity: 1; pointer-events: auto; r: calc(2.4px * var(--zoom, 1)); }
-.cidade.achada { fill: var(--verde); opacity: 1; pointer-events: auto; r: calc(2.4px * var(--zoom, 1)); }
+.cidade.centro-palpite { fill: var(--azul-escuro); opacity: 1; pointer-events: auto; r: calc(2.4px * var(--marca, var(--zoom, 1))); }
+.cidade.achada { fill: var(--verde); opacity: 1; pointer-events: auto; r: calc(2.4px * var(--marca, var(--zoom, 1))); }
 /* faltante não depende só da cor (vermelho × verde some para quem tem
    daltonismo): é um anel vazado, enquanto o acerto é um ponto cheio */
 .cidade.faltante {
   fill: #fff;
   stroke: var(--vermelho);
-  stroke-width: calc(1.3px * var(--zoom, 1));
+  stroke-width: calc(1.3px * var(--marca, var(--zoom, 1)));
   opacity: 1;
   pointer-events: auto;
-  r: calc(2.6px * var(--zoom, 1));
+  r: calc(2.6px * var(--marca, var(--zoom, 1)));
 }
 .cidade.coberta, .cidade.centro-palpite, .cidade.achada {
   stroke: rgba(0, 0, 0, .35);
@@ -778,12 +792,12 @@ main {
 .cidade.recente {
   fill: #f0287e !important;
   stroke: #f0287e;
-  r: calc(3.2px * var(--zoom, 1));
+  r: calc(3.2px * var(--letra, var(--zoom, 1)));
   animation: pulso-recente 1.5s ease-out infinite;
 }
 @keyframes pulso-recente {
-  from { stroke-width: calc(1.2px * var(--zoom, 1)); stroke-opacity: .85; }
-  to { stroke-width: calc(7px * var(--zoom, 1)); stroke-opacity: 0; }
+  from { stroke-width: calc(1.2px * var(--letra, var(--zoom, 1))); stroke-opacity: .85; }
+  to { stroke-width: calc(7px * var(--letra, var(--zoom, 1))); stroke-opacity: 0; }
 }
 .municipio.recente { fill: #f0287e !important; fill-opacity: .5; stroke: #c01060; }
 .rotulo-cidade.recente { fill: #a30d54; }
@@ -818,14 +832,14 @@ main {
    mapa afastado): o JS liga esta classe e os rótulos somem até aproximar */
 #mapa.sem-rotulos-faixa .contador-faixa { display: none; }
 .rotulo-cidade {
-  font-size: calc(8.5px * var(--zoom, 1));
+  font-size: calc(8.5px * var(--letra, var(--zoom, 1)));
   fill: #14421f;
   paint-order: stroke;
   stroke: rgba(255,255,255,.88);
-  stroke-width: calc(2.5px * var(--zoom, 1));
+  stroke-width: calc(2.5px * var(--letra, var(--zoom, 1)));
   pointer-events: none;
   /* afastamento do ponto, também na escala do zoom */
-  transform: translate(calc(4px * var(--zoom, 1)), calc(-3px * var(--zoom, 1)));
+  transform: translate(calc(4px * var(--letra, var(--zoom, 1))), calc(-3px * var(--letra, var(--zoom, 1))));
 }
 .rotulo-cidade.faltante { fill: var(--vermelho); }
 .rotulo-cidade.centro-palpite { fill: var(--azul-escuro); }
@@ -1102,6 +1116,17 @@ dialog.modal::backdrop { background: transparent; }
 }
 .diario-seq { font-size: 12.5px; color: var(--texto-suave); }
 .diario-seq b { color: var(--ouro-claro); }
+/* seus números no fim do desafio do dia */
+.diario-numeros { display: flex; gap: 8px; margin-top: 10px; }
+.diario-numeros div { flex: 1; text-align: center; }
+.diario-numeros b { display: block; font-size: 18px; color: var(--ouro-claro); }
+.diario-numeros small { font-size: 11.5px; color: var(--texto-suave); }
+.diario-faixas { margin-top: 10px; font-size: 12px; }
+.diario-faixas-titulo { margin-bottom: 4px; color: var(--texto-suave); }
+.diario-faixa { display: flex; align-items: center; gap: 6px; line-height: 1.6; }
+.diario-faixa span { width: 42px; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
+.diario-faixa i { min-width: 3px; height: 10px; border-radius: 3px; background: var(--texto-suave); opacity: .6; }
+.diario-faixa.hoje i { background: var(--ok); opacity: 1; }
 #diario-relogio { font-variant-numeric: tabular-nums; }
 
 /* ---------- resultado ---------- */
@@ -1310,7 +1335,8 @@ dialog.modal::backdrop { background: transparent; }
 
 /* ---------- "próximo passo" no fim da partida ---------- */
 .seguinte { width: 100%; padding: 12px 14px; }
-body.jogo-ativo #btn-seguinte { order: -5; }
+/* só na tela pequena o painel é reordenado (ver "responsivo") */
+@media (max-width: 900px) { body.jogo-ativo #btn-seguinte { order: -5; } }
 
 /* ---------- Maior ou menor? ---------- */
 #comparar {
