@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google-adsense-account" content="ca-pub-3843329468867244">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0e1b28">
+<meta name="theme-color" content="#a9dcf0">
 <meta name="apple-mobile-web-app-title" content="Mapa Quiz">
 <title>Mapa Quiz — o quiz dos 5.571 municípios do Brasil</title>
 <meta name="description" content="Treze modos de jogo sobre o mapa do Brasil: toque na cidade maior, cubra o país com círculos, cite as maiores cidades, viaje por divisas municipais, ache o município secreto e encare o Desafio do dia. Grátis, sem cadastro.">
@@ -25,7 +25,7 @@
 <link rel="icon" href="img/icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/icone-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="fonts/sora.css">
+<link rel="stylesheet" href="fonts/atlas.css">
 <link rel="stylesheet" href="css/style.css">
 <script type="application/ld+json">
 {
@@ -45,31 +45,31 @@
 }
 </script>
 </head>
-<body>
+<body data-tela="modos">
 <header>
   <a class="marca" href="index.html">
     <span class="marca-icone"><img src="img/icone.svg" alt="" width="36" height="36"></span>
     <span class="marca-texto">
       <b>Mapa Quiz</b>
-      <small>5.571 municípios na ponta da língua</small>
+      <small>Os 5.571 municípios do Brasil</small>
     </span>
   </a>
   <nav class="header-acoes">
-    <button id="btn-tutorial" class="botao-sec" type="button" title="Como jogar" aria-label="Como jogar"><span aria-hidden="true">❔</span><span class="rotulo-topo"> Como jogar</span></button>
+    <button id="btn-tutorial" class="botao-sec" type="button" title="Como jogar" aria-label="Como jogar"><svg class="icone-topo" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 9a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.2-1.5 2.3M12 18.5v.5"/></svg><span class="rotulo-topo">Como jogar</span></button>
     <details class="outros-modos">
-      <summary class="botao-sec">Outros modos <span aria-hidden="true">⌄</span></summary>
+      <summary class="botao-sec"><span class="rotulo-largo">Outros mapas</span><span class="rotulo-estreito">Mapas</span></summary>
       <div class="outros-modos-links">
-        <a href="rios.html">🌊 Rios do Brasil<small>Acenda os rios da nascente à foz</small></a>
-        <a href="bairros-rio.html">🏘️ Bairros do Rio<small>Descubra a cidade, bairro a bairro</small></a>
-        <a href="censo-areas.html">🧩 Censo 2022 por área de ponderação<small>Mapa da população e da densidade, 14.406 áreas</small></a>
-        <a href="censo-setores.html">🔬 Censo 2022 por setor censitário<small>O recorte mais fino do IBGE, 468 mil setores</small></a>
-        <a href="densidade.html">📍 Densidade de municípios<small>Quantos municípios há num raio de X km</small></a>
+        <a href="rios.html">Rios do Brasil<small>Acenda os rios da nascente à foz</small></a>
+        <a href="bairros-rio.html">Bairros do Rio<small>Descubra a cidade, bairro a bairro</small></a>
+        <a href="censo-areas.html">Censo 2022 por área de ponderação<small>Mapa da população e da densidade, 14.406 áreas</small></a>
+        <a href="censo-setores.html">Censo 2022 por setor censitário<small>O recorte mais fino do IBGE, 468 mil setores</small></a>
+        <a href="densidade.html">Densidade de municípios<small>Quantos municípios há num raio de X km</small></a>
       </div>
     </details>
-    <a href="estatisticas.html" class="botao-sec" title="Pontos cegos" aria-label="Pontos cegos"><span aria-hidden="true">📊</span><span class="rotulo-topo"> Pontos cegos</span></a>
-    <button id="btn-recordes" class="botao-sec" type="button" title="Recordes" aria-label="Recordes"><span aria-hidden="true">🏆</span><span class="rotulo-topo"> Recordes</span></button>
-    <button id="btn-conta" class="botao-sec conta-topo" type="button" title="Conta Google" hidden><span aria-hidden="true">☁️</span><span class="rotulo-topo" id="rotulo-conta"> Entrar</span></button>
-    <button id="btn-apoiar" class="botao-sec apoiar" type="button" title="Apoie o jogo" aria-label="Apoiar" hidden><span aria-hidden="true">☕</span><span class="rotulo-topo"> Apoiar</span></button>
+    <a href="estatisticas.html" class="botao-sec" title="Pontos cegos" aria-label="Pontos cegos"><svg class="icone-topo" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg><span class="rotulo-topo">Pontos cegos</span></a>
+    <button id="btn-recordes" class="botao-sec" type="button" title="Recordes" aria-label="Recordes"><svg class="icone-topo" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H4c0 3 1 5 3.5 5M17 6h3c0 3-1 5-3.5 5M12 15v5M8 20h8"/></svg><span class="rotulo-topo">Recordes</span></button>
+    <button id="btn-conta" class="botao-sec conta-topo" type="button" title="Conta Google" hidden><svg class="icone-topo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3.5-7 8-7s8 2 8 7"/></svg><span class="rotulo-topo" id="rotulo-conta">Entrar</span></button>
+    <button id="btn-apoiar" class="botao-sec apoiar" type="button" title="Apoie o jogo" aria-label="Apoiar" hidden><svg class="icone-topo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20C5 15 3 11.5 3 8.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 1.5c0 3-2 6.5-9 11.5z"/></svg><span class="rotulo-topo">Apoiar</span></button>
   </nav>
 </header>
 
@@ -85,137 +85,54 @@
         <span id="diario-status" class="card-diario-status"></span>
       </button>
 
-      <!-- convites: três portas de entrada antes do catálogo completo -->
-      <div class="convites">
-        <div id="convite-estado" class="convite">
-          <span class="convite-icone">⚖️</span>
-          <span class="convite-texto"><b>Conhece bem o seu estado?</b>
-            <small>Sem digitar nada: dez duelos de cidades do estado que você escolher. Toque na maior.</small></span>
+      <!-- a legenda do mapa é o catálogo: uma cor por família de jogos -->
+      <div class="legenda-jogos">
+        <h2 class="legenda-titulo">Legenda dos jogos</h2>
+        <button id="convite-maratona" class="convite-maratona" type="button" hidden>
+          <span id="convite-maratona-texto"></span>
+        </button>
+        <div id="catalogo" class="catalogo">
+          <div class="grupo-modos grupo-comece">
+            <h2>Comece por aqui</h2>
+            <button class="carta-modo" data-modo="maiormenor" type="button" title="Duas cidades, toque na maior — sem teclado. Ou ordene cinco"><b>Maior ou menor?</b><small>Duas cidades, toque na maior — sem teclado. Ou ordene cinco</small></button>
+          </div>
+          <div class="grupo-modos grupo-estudo">
+            <h2>Estude</h2>
+            <button class="carta-modo" data-modo="estudo" type="button" title="Mapa todo revelado: busque, clique e aprenda — com população, PIB e área"><b>Modo estudo</b><small>Mapa todo revelado: busque, clique e aprenda — com população, PIB e área</small></button>
+          </div>
+          <div class="grupo-modos grupo-cobrir">
+            <h2>Cubra o mapa</h2>
+            <button class="carta-modo" data-modo="dist" type="button" title="Cada palpite cobre um raio fixo — cubra o país"><b>Círculos por distância</b><small>Cada palpite cobre um raio fixo — cubra o país</small></button>
+            <button class="carta-modo" data-modo="pop" type="button" title="O círculo cresce até somar a população — ou o PIB — alvo"><b>Círculos por população</b><small>O círculo cresce até somar a população — ou o PIB — alvo</small></button>
+          </div>
+          <div class="grupo-modos grupo-memoria">
+            <h2>De memória</h2>
+            <button class="carta-modo" data-modo="topn" type="button" title="Cite as maiores cidades — por população ou PIB — no tempo ou nos palpites"><b>Top N cidades</b><small>Cite as maiores cidades — por população ou PIB — no tempo ou nos palpites</small></button>
+            <button class="carta-modo" data-modo="faixas" type="button" title="As maiores de cada faixa, anel ou célula"><b>Faixas do mapa</b><small>As maiores de cada faixa, anel ou célula</small></button>
+            <button class="carta-modo" data-modo="maratona" type="button" title="Todos os municípios, no seu ritmo, com progresso salvo"><b>Maratona completa</b><small>Todos os municípios, no seu ritmo, com progresso salvo</small></button>
+          </div>
+          <div class="grupo-modos grupo-divisas">
+            <h2>Por divisas</h2>
+            <button class="carta-modo" data-modo="caminho" type="button" title="Da origem ao destino, sempre por municípios vizinhos"><b>Caminho por divisas</b><small>Da origem ao destino, sempre por municípios vizinhos</small></button>
+            <button class="carta-modo" data-modo="cerco" type="button" title="Nomeie todos os vizinhos de um município"><b>Cerco</b><small>Nomeie todos os vizinhos de um município</small></button>
+            <button class="carta-modo" data-modo="mancha" type="button" title="Cresça um território contíguo pelo mapa"><b>Mancha</b><small>Cresça um território contíguo pelo mapa</small></button>
+            <button class="carta-modo" data-modo="ponte" type="button" title="Ligue dois municípios sorteados por uma corrente de divisas"><b>Ponte</b><small>Ligue dois municípios sorteados por uma corrente de divisas</small></button>
+          </div>
+          <div class="grupo-modos grupo-caca">
+            <h2>Caça no mapa</h2>
+            <button class="carta-modo" data-modo="ondestou" type="button" title="Ache o município secreto pela distância e direção"><b>Onde estou?</b><small>Ache o município secreto pela distância e direção</small></button>
+            <button class="carta-modo" data-modo="clique" type="button" title="Leia o nome e clique no mapa onde a cidade fica"><b>Onde fica?</b><small>Leia o nome e clique no mapa onde a cidade fica</small></button>
+          </div>
+        </div>
+        <div id="convite-estado" class="convite-estado">
+          <label for="convite-uf">Duelo do seu estado</label>
+          <small>Dez duelos sem digitar nada: toque na cidade maior.</small>
           <span class="convite-linha">
-            <select id="convite-uf" aria-label="Estado"></select>
-            <button id="btn-convite-estado" class="botao-pri" type="button">▶ Jogar</button>
+            <select id="convite-uf"></select>
+            <button id="btn-convite-estado" class="botao-pri" type="button">Jogar</button>
           </span>
         </div>
-        <button id="convite-maratona" class="convite convite-botao" type="button" hidden>
-          <span class="convite-icone">🏃</span>
-          <span class="convite-texto" id="convite-maratona-texto"></span>
-          <span class="carta-seta">›</span>
-        </button>
-        <button id="btn-explorar" class="convite convite-botao convite-explorar" type="button" aria-expanded="true" aria-controls="catalogo">
-          <span class="convite-icone">🎲</span>
-          <span class="convite-texto"><b>Explorar todos os jogos</b>
-            <small>Treze modos: cubra o mapa, cite de memória, viaje por divisas, cace no mapa…</small></span>
-          <span class="carta-seta convite-seta">⌄</span>
-        </button>
       </div>
-
-      <div id="catalogo" class="catalogo">
-      <p class="tagline">Treze jeitos de provar que você conhece o Brasil —
-      e um atlas para estudar antes. Escolha o seu desafio:</p>
-
-      <div class="grupo-modos">
-        <h2>Comece por aqui</h2>
-        <button class="carta-modo" data-modo="maiormenor" type="button">
-          <span class="carta-icone">⚖️</span>
-          <span class="carta-texto"><b>Maior ou menor?</b>
-            <small>Duas cidades, toque na maior — sem teclado. Ou ordene cinco</small></span>
-          <span class="carta-seta">›</span>
-        </button>
-      </div>
-
-      <div class="grupo-modos">
-        <h2>Estude</h2>
-        <button class="carta-modo" data-modo="estudo" type="button">
-          <span class="carta-icone">📖</span>
-          <span class="carta-texto"><b>Modo estudo</b>
-            <small>Mapa todo revelado: busque, clique e aprenda — com população, PIB e área</small></span>
-          <span class="carta-seta">›</span>
-        </button>
-      </div>
-
-      <div class="grupo-modos">
-        <h2>Cubra o mapa</h2>
-        <button class="carta-modo" data-modo="dist" type="button">
-          <span class="carta-icone">🎯</span>
-          <span class="carta-texto"><b>Círculos por distância</b>
-            <small>Cada palpite cobre um raio fixo — cubra o país</small></span>
-          <span class="carta-seta">›</span>
-        </button>
-        <button class="carta-modo" data-modo="pop" type="button">
-          <span class="carta-icone">⭕</span>
-          <span class="carta-texto"><b>Círculos por população</b>
-            <small>O círculo cresce até somar a população — ou o PIB — alvo</small></span>
-          <span class="carta-seta">›</span>
-        </button>
-      </div>
-
-      <div class="grupo-modos">
-        <h2>De memória</h2>
-        <button class="carta-modo" data-modo="topn" type="button">
-          <span class="carta-icone">🏙️</span>
-          <span class="carta-texto"><b>Top N cidades</b>
-            <small>Cite as maiores cidades — por população ou PIB — no tempo ou nos palpites</small></span>
-          <span class="carta-seta">›</span>
-        </button>
-        <button class="carta-modo" data-modo="faixas" type="button">
-          <span class="carta-icone">📐</span>
-          <span class="carta-texto"><b>Faixas do mapa</b>
-            <small>As maiores de cada faixa, anel ou célula</small></span>
-          <span class="carta-seta">›</span>
-        </button>
-        <button class="carta-modo" data-modo="maratona" type="button">
-          <span class="carta-icone">🏃</span>
-          <span class="carta-texto"><b>Maratona completa</b>
-            <small>Todos os municípios, no seu ritmo, com progresso salvo</small></span>
-          <span class="carta-seta">›</span>
-        </button>
-      </div>
-
-      <div class="grupo-modos">
-        <h2>Por divisas</h2>
-        <button class="carta-modo" data-modo="caminho" type="button">
-          <span class="carta-icone">🚗</span>
-          <span class="carta-texto"><b>Caminho por divisas</b>
-            <small>Da origem ao destino, sempre por municípios vizinhos</small></span>
-          <span class="carta-seta">›</span>
-        </button>
-        <button class="carta-modo" data-modo="cerco" type="button">
-          <span class="carta-icone">🏰</span>
-          <span class="carta-texto"><b>Cerco</b>
-            <small>Nomeie todos os vizinhos de um município</small></span>
-          <span class="carta-seta">›</span>
-        </button>
-        <button class="carta-modo" data-modo="mancha" type="button">
-          <span class="carta-icone">🌱</span>
-          <span class="carta-texto"><b>Mancha</b>
-            <small>Cresça um território contíguo pelo mapa</small></span>
-          <span class="carta-seta">›</span>
-        </button>
-        <button class="carta-modo" data-modo="ponte" type="button">
-          <span class="carta-icone">🌉</span>
-          <span class="carta-texto"><b>Ponte</b>
-            <small>Ligue dois municípios sorteados por uma corrente de divisas</small></span>
-          <span class="carta-seta">›</span>
-        </button>
-      </div>
-
-      <div class="grupo-modos">
-        <h2>Caça no mapa</h2>
-        <button class="carta-modo" data-modo="ondestou" type="button">
-          <span class="carta-icone">🧭</span>
-          <span class="carta-texto"><b>Onde estou?</b>
-            <small>Ache o município secreto pela distância e direção</small></span>
-          <span class="carta-seta">›</span>
-        </button>
-        <button class="carta-modo" data-modo="clique" type="button">
-          <span class="carta-icone">📌</span>
-          <span class="carta-texto"><b>Onde fica?</b>
-            <small>Leia o nome e clique no mapa onde a cidade fica</small></span>
-          <span class="carta-seta">›</span>
-        </button>
-      </div>
-
-      </div><!-- /catalogo -->
 
       <div class="anuncio" data-slot="modos" hidden></div>
       <footer class="rodape">
@@ -231,7 +148,7 @@
       <button id="btn-voltar-modos" class="botao-voltar" type="button">‹ Todos os modos</button>
 
       <div class="modo-cabecalho">
-        <span id="config-icone" class="carta-icone">🎯</span>
+        <span id="config-icone" class="cor-grupo grupo-cobrir" aria-hidden="true"></span>
         <div>
           <h2 id="config-titulo" tabindex="-1">Círculos por distância</h2>
           <p id="descricao-modo"></p>
@@ -241,9 +158,9 @@
       <div id="desafio-banner" hidden></div>
       <div id="recorde-atual"></div>
       <div id="linha-iniciar">
-        <button id="btn-iniciar" class="botao-pri" type="button">▶ Iniciar jogo</button>
+        <button id="btn-iniciar" class="botao-pri" type="button">Iniciar jogo</button>
         <button id="btn-desafio" class="botao-sec" type="button"
-          title="Copia um link com esta configuração (e seu recorde como marca a bater) para desafiar alguém">🔗 Desafiar</button>
+          title="Copia um link com esta configuração (e seu recorde como marca a bater) para desafiar alguém">Desafiar</button>
       </div>
 
       <form id="config" autocomplete="off">
@@ -255,7 +172,7 @@
         <!-- resumo da configuração recomendada + botão que abre as opções -->
         <div class="linha-resumo">
           <span id="resumo-config" class="resumo-config"></span>
-          <button id="btn-personalizar" class="botao-sec" type="button" aria-expanded="false" aria-controls="config-avancado">⚙ Personalizar</button>
+          <button id="btn-personalizar" class="botao-sec" type="button" aria-expanded="false" aria-controls="config-avancado">Personalizar</button>
         </div>
         <div id="config-avancado" hidden>
         <div class="config-modo" data-modo="maiormenor" hidden>
@@ -490,7 +407,7 @@
           <p class="nota-config">Uma viagem digitada de memória: cada palpite
           precisa fazer <b>divisa</b> com o último município citado. Quanto menos
           saltos até o destino, mais pontos — o jogo compara com o caminho mínimo
-          real. Fica ainda melhor com o botão ⬡ Formas ligado.</p>
+          real. Fica ainda melhor com o botão Formas ligado.</p>
         </div>
 
         <div class="config-modo" data-modo="cerco" hidden>
@@ -508,7 +425,7 @@
           </label>
           <p class="nota-config">Nomeie <b>todos</b> os municípios que fazem
           divisa com o alvo — mesmo os de outra UF. Trivial no litoral, brutal no
-          interior. Fica ainda melhor com o botão ⬡ Formas ligado.</p>
+          interior. Fica ainda melhor com o botão Formas ligado.</p>
         </div>
 
         <div class="config-modo" data-modo="mancha" hidden>
@@ -523,7 +440,7 @@
           </label>
           <p class="nota-config">Comece por <b>qualquer</b> município; depois só
           vale citar quem faz divisa com a sua mancha. Veja o território crescer
-          pelo mapa — com o botão ⬡ Formas ligado é um espetáculo.</p>
+          pelo mapa — com o botão Formas ligado é um espetáculo.</p>
         </div>
 
         <div class="config-modo" data-modo="ponte" hidden>
@@ -556,17 +473,18 @@
           <small id="jogo-sub"></small>
         </div>
       </div>
+      <div id="placar-grande" hidden></div>
       <div class="barra"><div id="barra-progresso"></div></div>
-      <div id="placar-linhas"></div>
       <div id="alvo-clique" hidden></div>
       <div id="comparar" aria-live="polite" hidden></div>
       <div id="linha-palpite">
-        <input type="text" id="input-palpite" aria-label="Palpite: nome do município" placeholder="Digite uma cidade… (ex.: Campinas ou Bom Jesus, RS)" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="none" enterkeyhint="go">
-        <button id="btn-palpitar" class="botao-pri" type="button">OK</button>
+        <input type="text" id="input-palpite" aria-label="Palpite: nome do município" placeholder="Digite uma cidade" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="none" enterkeyhint="go">
+        <button id="btn-palpitar" class="botao-pri" type="button">Chutar</button>
       </div>
       <div id="feedback" role="status" aria-live="polite"></div>
       <div id="dica-atual" role="status" aria-live="polite" hidden></div>
-      <button id="btn-dica" class="botao-sec" type="button" hidden>💡 Dica</button>
+      <button id="btn-dica" class="botao-sec" type="button" hidden>Dica</button>
+      <div id="placar-linhas"></div>
       <div id="maratona-termos" class="item-faixa" hidden>
         <label class="maratona-conectivos" id="rotulo-jogo-conectivos" hidden>
           <input type="checkbox" id="jogo-maratona-conectivos" role="switch"
@@ -584,49 +502,66 @@
       <div id="fim-jogo" aria-live="polite" hidden></div>
       <button id="btn-seguinte" class="botao-pri seguinte" type="button" hidden></button>
       <div id="fim-acoes" hidden>
-        <button id="btn-jogar-novo" class="botao-pri" type="button">↺ Jogar de novo</button>
-        <button id="btn-compartilhar" class="botao-sec" type="button" title="Compartilhar o resultado">📣 Compartilhar</button>
-        <button id="btn-mudar-config" class="botao-sec" type="button" title="Voltar à configuração">⚙</button>
+        <button id="btn-jogar-novo" class="botao-pri" type="button">Jogar de novo</button>
+        <button id="btn-compartilhar" class="botao-sec" type="button" title="Compartilhar o resultado">Compartilhar</button>
+        <button id="btn-mudar-config" class="botao-sec" type="button" title="Voltar à configuração">Opções</button>
       </div>
       <div class="anuncio" data-slot="resultado" hidden></div>
       <div id="linha-acoes">
-        <button id="btn-encerrar" class="botao-sec" type="button">🏳️ Encerrar / revelar respostas</button>
+        <button id="btn-encerrar" class="botao-sec" type="button">Encerrar / revelar respostas</button>
       </div>
-      <button id="btn-zerar-maratona" class="botao-sec perigo" type="button" hidden>🗑 Zerar progresso desta região</button>
+      <button id="btn-zerar-maratona" class="botao-sec perigo" type="button" hidden>Zerar progresso desta região</button>
       <div id="lista-jogo"></div>
     </section>
   </aside>
 
   <div id="mapa-wrap">
     <svg id="mapa" role="img" aria-label="Mapa do Brasil"></svg>
-    <div id="botoes-mapa">
+    <div id="botoes-mapa" role="group" aria-label="Camadas do mapa">
+      <button id="btn-camadas" type="button" aria-expanded="false">Camadas</button>
+      <b class="titulo-camadas">Camadas</b>
       <button id="btn-satelite" type="button"
-        title="Alternar fundo de satélite (imagem: NASA Blue Marble)">🛰️ Satélite</button>
-      <button id="btn-pontos" type="button">● Pontos</button>
+        title="Alternar fundo de satélite (imagem: NASA Blue Marble)">Satélite</button>
+      <button id="btn-pontos" type="button">Pontos</button>
       <button id="btn-formas" type="button"
-        title="Pintar também o território dos municípios marcados, não só o ponto da sede (carrega o contorno dos 5.570 municípios, ~2,4 MB, na primeira vez)">⬡ Formas</button>
+        title="Pintar também o território dos municípios marcados, não só o ponto da sede (carrega o contorno dos 5.570 municípios, ~2,4 MB, na primeira vez)">Formas</button>
       <button id="btn-formas-hd" class="sub" type="button" hidden
-        title="Contornos mais detalhados para quem dá zoom: malha intermediária do IBGE, ~9,5 MB (2,5 MB comprimidos), baixada só na primeira vez. No mapa inteiro a diferença não aparece.">✦ Alta definição</button>
+        title="Contornos mais detalhados para quem dá zoom: malha intermediária do IBGE, ~9,5 MB (2,5 MB comprimidos), baixada só na primeira vez. No mapa inteiro a diferença não aparece.">Alta definição</button>
+      <div id="cores-formas" role="group" aria-label="Pintar as formas pela cor" hidden>
+        <b class="titulo-camadas">Pintar pela cor</b>
+        <button id="btn-cor-estado" type="button"
+          title="Cada estado na sua cor, mais forte nos municípios mais populosos">do estado</button>
+        <button id="btn-cor-pop" type="button"
+          title="A mesma escala dos pontos: do amarelo (menos gente) ao vinho (mais gente)">da população</button>
+      </div>
     </div>
     <div id="botoes-zoom">
       <button id="btn-zoom-mais" type="button" title="Aproximar" aria-label="Aproximar">+</button>
       <button id="btn-zoom-menos" type="button" title="Afastar" aria-label="Afastar">−</button>
       <button id="btn-zoom-zerar" type="button" title="Restaurar o mapa inteiro" aria-label="Restaurar o mapa inteiro">⌂</button>
     </div>
-    <div id="legenda-pop" hidden>
-      <span>1 mil</span>
-      <div class="grad" title="Cor dos pontos descobertos: população do município (escala logarítmica)"></div>
-      <span>10 mi+</span>
-    </div>
-    <div id="legenda-dist" hidden>
-      <span>longe</span>
-      <div class="grad" title="Cor dos palpites: distância até o município secreto"></div>
-      <span>perto</span>
+    <div id="legendas">
+      <div id="legenda-estado" class="legenda" title="Cada estado tem uma cor; o tom escurece com 30 mil, 100 mil e 500 mil habitantes" hidden>
+        <b>População</b>
+        <div class="tons"><i style="background:#8fcb74"></i><i style="background:#66b04d"></i><i style="background:#43913a"></i><i style="background:#2b702b"></i><i style="background:#f093ae"></i><i style="background:#e4688f"></i><i style="background:#cf3f70"></i><i style="background:#a9285a"></i><i style="background:#f8cf4a"></i><i style="background:#edb51c"></i><i style="background:#d49a00"></i><i style="background:#a97700"></i><i style="background:#f5a06a"></i><i style="background:#ee7f3e"></i><i style="background:#d96220"></i><i style="background:#b04a12"></i></div>
+        <div class="pontas"><span>menor</span><span>maior</span></div>
+      </div>
+      <div id="legenda-pop" class="legenda" title="População do município (escala logarítmica)" hidden>
+        <b>População</b>
+        <div class="grad"></div>
+        <div class="pontas"><span>mil</span><span>10 milhões</span></div>
+      </div>
+      <div id="legenda-dist" class="legenda" title="Distância até o município secreto" hidden>
+        <b>Distância do secreto</b>
+        <div class="grad"></div>
+        <div class="pontas"><span>longe</span><span>perto</span></div>
+      </div>
     </div>
     <div id="recentes-maratona" hidden>
       <div class="titulo">Últimos palpites</div>
       <ol></ol>
     </div>
+    <div id="graus" aria-hidden="true"></div>
     <div id="dica-zoom">botões ou roda do mouse: zoom · arrastar: mover · duplo clique: restaurar</div>
     <div id="tooltip" hidden></div>
   </div>
@@ -635,14 +570,14 @@
 <dialog id="modal-recordes" class="modal" aria-labelledby="titulo-recordes" hidden>
   <div class="modal-caixa">
     <div class="modal-topo">
-      <h2 id="titulo-recordes">🏆 Recordes pessoais</h2>
+      <h2 id="titulo-recordes">Recordes pessoais</h2>
       <button id="btn-fechar-recordes" class="botao-sec" type="button" aria-label="Fechar">✕</button>
     </div>
     <div id="bloco-conta" class="bloco conta" hidden>
       <div id="conta-texto" class="conta-texto"></div>
       <div class="modal-acoes conta-acoes">
         <button id="btn-conta-entrar" class="botao-pri" type="button">Entrar com Google</button>
-        <button id="btn-conta-sync" class="botao-sec" type="button" hidden>↻ Sincronizar agora</button>
+        <button id="btn-conta-sync" class="botao-sec" type="button" hidden>Sincronizar agora</button>
         <button id="btn-conta-sair" class="botao-sec" type="button" hidden>Sair</button>
       </div>
     </div>
@@ -650,8 +585,8 @@
     <p class="modal-nota" id="nota-import" hidden></p>
     <div id="lista-recordes"></div>
     <div class="modal-acoes">
-      <button id="btn-exportar-recordes" class="botao-sec" type="button">⬇ Exportar backup completo</button>
-      <button id="btn-importar-recordes" class="botao-sec" type="button">⬆ Importar backup</button>
+      <button id="btn-exportar-recordes" class="botao-sec" type="button">Exportar backup completo</button>
+      <button id="btn-importar-recordes" class="botao-sec" type="button">Importar backup</button>
       <input type="file" id="arquivo-recordes" accept=".json,application/json" hidden>
     </div>
     <button id="btn-limpar-recordes" class="botao-sec perigo" type="button">Apagar todos os recordes</button>
@@ -664,6 +599,7 @@
 <script src="data/brasil_uf.js" defer></script>
 <script src="js/geo.js" defer></script>
 <script src="js/dados.js" defer></script>
+<script src="js/atlas.js" defer></script>
 <script src="js/recordes.js" defer></script>
 <script src="js/conhecimento.js" defer></script>
 <script src="js/conta.js" defer></script>

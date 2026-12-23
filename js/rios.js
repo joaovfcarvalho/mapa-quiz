@@ -242,7 +242,7 @@
     $("btn-encerrar").disabled = false;
     $("jogo-titulo").textContent = CONJUNTOS[cfg.conjunto].titulo;
     $("jogo-subtitulo").textContent = m.alvos.length + " rios · " + fmt(kmTotal) + " km para acender" +
-      (cfg.tempoMin ? " · ⏱️ " + cfg.tempoMin + " min" : "");
+      (cfg.tempoMin ? " · " + cfg.tempoMin + " min" : "");
     document.body.classList.add("jogo-ativo");
     atualizarPlacar();
     $("input-palpite").focus();
@@ -278,7 +278,7 @@
         " · afluentes: <b>" + a.ok + "</b>/" + a.n);
     }
     if (jogo.limiteSeg !== null && !jogo.encerrado) {
-      linhas.push("⏱️ Tempo restante: <b>" +
+      linhas.push("Tempo restante: <b>" +
         fmtTempo(Math.max(0, jogo.limiteSeg - tempoSeg())) + "</b> de " + fmtTempo(jogo.limiteSeg));
     } else {
       linhas.push("Tempo: <b>" + fmtTempo(jogo.encerrado ? jogo.tempoFinal : tempoSeg()) + "</b>");
@@ -390,7 +390,7 @@
         "<b>" + pct.toFixed(1).replace(".", ",") + "%</b> dos km de rio — " + placar + ". ";
     html += "Tempo: " + fmtTempo(jogo.tempoFinal) +
       (jogo.dicas ? " · " + jogo.dicas + " dica(s)" : "") + ".";
-    if (res.melhor) html += " 🏆 Novo recorde pessoal!";
+    if (res.melhor) html += " Novo recorde pessoal!";
     if (faltantes.length) {
       var maiores = faltantes.slice(0, 8).map(function (a) {
         return "<b>" + a.nome + "</b> (" + fmt(a.km) + " km)";

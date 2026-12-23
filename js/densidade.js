@@ -58,8 +58,8 @@ var DENSIDADE = (function () {
   })();
 
   // ---------- escala de cor (sequencial, um matiz, claro → escuro) ----------
-  var RAMPA = ["#cde2fb", "#9ec5f4", "#6da7ec", "#3987e5", "#256abf", "#184f95", "#0d366b"];
-  var COR_ZERO = [241, 240, 236]; // dentro do Brasil, mas nenhum município no raio
+  var RAMPA = ["#f9e9f0", "#eec5d5", "#de98b5", "#c96a92", "#a9436f", "#7b2d5b", "#451838"];
+  var COR_ZERO = [255, 255, 255]; // dentro do Brasil, mas nenhum município no raio
   var LUT = (function () {
     function hex(c) {
       return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
@@ -149,7 +149,7 @@ var DENSIDADE = (function () {
     }
     ctx.putImageData(img, 0, 0);
     // divisas das UFs por cima, discretas
-    ctx.strokeStyle = "rgba(20, 40, 70, 0.28)";
+    ctx.strokeStyle = "rgba(44, 35, 64, 0.6)";
     ctx.lineWidth = 1;
     ctx.beginPath();
     for (var r = 0; r < BRASIL_UF.length; r++) {
@@ -258,7 +258,7 @@ var DENSIDADE = (function () {
   function desenharOverlay() {
     octx.clearRect(0, 0, DENSIDADE.W, DENSIDADE.H);
     if (elChkCidades.checked) {
-      octx.fillStyle = "rgba(15, 25, 40, 0.45)";
+      octx.fillStyle = "rgba(44, 35, 64, 0.45)";
       for (var i = 0; i < MUNICIPIOS.length; i++) {
         var m = MUNICIPIOS[i];
         octx.fillRect(DENSIDADE.proj.x(m[4]) - 0.5, DENSIDADE.proj.y(m[3]) - 0.5, 1.2, 1.2);
@@ -266,7 +266,7 @@ var DENSIDADE = (function () {
     }
     if (sondaPos) {
       var pts = GEO.circuloGeodesico(sondaPos.lat, sondaPos.lng, DENSIDADE.raioAtual(), 128);
-      octx.strokeStyle = "#c62828";
+      octx.strokeStyle = "#2c2340";
       octx.lineWidth = 2;
       octx.beginPath();
       octx.moveTo(DENSIDADE.proj.x(pts[0][1]), DENSIDADE.proj.y(pts[0][0]));
@@ -275,7 +275,7 @@ var DENSIDADE = (function () {
       }
       octx.closePath();
       octx.stroke();
-      octx.fillStyle = "#c62828";
+      octx.fillStyle = "#2c2340";
       octx.beginPath();
       octx.arc(DENSIDADE.proj.x(sondaPos.lng), DENSIDADE.proj.y(sondaPos.lat), 3.5, 0, 2 * Math.PI);
       octx.fill();

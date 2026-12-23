@@ -22,8 +22,8 @@ Antes do catálogo completo, a tela inicial oferece três convites:
 3. **Explorar todos os jogos** — abre o catálogo (aberto por padrão no
    desktop, dobrado no celular; a escolha fica lembrada).
 
-Cada modo abre com uma **configuração recomendada** e o botão ▶ em cima; as
-opções ficam dobradas em **⚙ Personalizar** (a região do jogo fica sempre à
+Cada modo abre com uma **configuração recomendada** e o botão Iniciar em cima; as
+opções ficam dobradas em **Personalizar** (a região do jogo fica sempre à
 vista). A configuração recomendada é a que os campos já trazem por padrão.
 
 ## Desafio do dia
@@ -89,15 +89,15 @@ pontos dos municípios somem do mapa — só o contorno das UFs fica de guia.
 do Brasil, se tiver coragem), no seu ritmo. O progresso e o relógio ficam
 salvos no navegador: pause e continue quando quiser. O placar acompanha também
 a população e o PIB já citados. No alto da lista lateral fica a **emenda do topo**
-("🏅 Acertou **as 37 maiores**"): não só 15/15 acima de 1 milhão, mas até onde o
+("Acertou **as 37 maiores**"): não só 15/15 acima de 1 milhão, mas até onde o
 ranking da região está inteiro, sem buraco nenhum — o número trava na primeira
 que falta e destrava de uma vez quando ela sai. Abaixo vêm os contadores por
 porte (1 mi+, 500 mil–1 mi, …) e por UF — cada UF mostra quantas das 10 maiores
 cidades você já citou (★), e clicar em qualquer dessas linhas (a da emenda
 inclusive) revela a posição da maior que ainda falta ("a 3ª do estado"), sem
 entregar o nome. O último município acertado fica
-destacado em rosa no mapa — ponto pulsante com o nome ao lado (e o território,
-com ⬡ Formas ligado) — até o próximo acerto, para você ver na hora onde fica
+destacado em tinta escura no mapa — ponto pulsante com o nome numa etiqueta (e o
+território, com Formas ligado) — até o próximo acerto, para você ver na hora onde fica
 o que acabou de digitar.
 
 **8. Caminho por divisas** — saia de um município e chegue a outro (Chuí →
@@ -115,7 +115,7 @@ vizinhos), brutal para Uberlândia (7) ou São Paulo (21).
 
 **10. Mancha** — comece por qualquer município; depois só vale citar quem faz
 divisa com a sua mancha. O território contíguo vai crescendo pelo mapa (com o
-botão ⬡ Formas ligado é um espetáculo) e o placar conta municípios e
+botão Formas ligado é um espetáculo) e o placar conta municípios e
 população anexados. Jogue livre ou contra o relógio.
 
 **11. Ponte** — o jogo sorteia dois municípios e você constrói uma corrente
@@ -152,7 +152,7 @@ com uma UF (o mapa aproxima o estado e municípios de fora somem). Raio de
 alvo: os vizinhos contam mesmo quando ficam do outro lado da divisa estadual.
 
 **Dicas** — nos modos de alvos nomeados (faixas, Top N, Onde estou?,
-maratona, e os quatro modos de divisas), o botão 💡 — logo abaixo do campo
+maratona, e os quatro modos de divisas), o botão Dica — logo abaixo do campo
 de palpite, com o rótulo dizendo o que a próxima dica revela e quanto custa —
 dá pistas do maior alvo que falta (primeira letra, população, onde). Nas variantes
 da maratona por palavra e por 3 letras, informa a inicial e a quantidade de cidades novas da próxima jogada. Nos modos
@@ -177,14 +177,14 @@ nele. Quando o tempo esgota ou o orçamento acaba, a partida encerra sozinha,
 revela o que faltou e o resultado vale para o recorde daquela configuração
 (cada limite tem o seu recorde, separado na chave: `|tempo=15`, `|palpites=120`).
 
-**Desafio por link** — o botão 🔗 Desafiar copia um link com a configuração
+**Desafio por link** — o botão Desafiar copia um link com a configuração
 atual (e seu recorde como marca a bater). Quem abrir o link joga exatamente o
 mesmo desafio: nos modos com sorteio (Onde estou?, Onde fica?, Cerco sorteado,
 Ponte, Maior ou menor?) o link leva também a **semente** do sorteio
 (`&seed=…`), então o município secreto, a sequência de cidades ou o par da
 ponte são os mesmos para quem enviou e para quem recebe. Ao copiar o link da
 tela de configuração, sua próxima partida naquele modo usa a mesma semente; o
-botão 📣 Desafiar do fim da partida leva a semente da partida que acabou de
+botão Desafiar do fim da partida leva a semente da partida que acabou de
 ser jogada. A semente não entra na chave do recorde — o recorde continua
 sendo por configuração.
 
@@ -194,13 +194,13 @@ fora: população na mesa e as maiores cidades esquecidas.
 ## Tutorial
 
 Na primeira visita um tutorial guiado (holofote sobre cada parte da tela)
-apresenta o Desafio do dia, o convite do seu estado, o catálogo de modos, os três botões do mapa (🛰️ Satélite,
-● Pontos, ⬡ Formas), o zoom, a digitação e os recordes. Ele volta pelo botão
-❔ Como jogar, no topo.
+apresenta o Desafio do dia, o convite do seu estado, a legenda dos jogos, as camadas do mapa (Satélite,
+Pontos, Formas), o zoom, a digitação e os recordes. Ele volta pelo botão
+Como jogar, no topo.
 
-## Outros modos: bairros e rios
+## Outros mapas: bairros e rios
 
-O menu **Outros modos** no topo reúne **Rios do Brasil** e **Bairros do Rio**,
+O menu **Outros mapas** no topo reúne **Rios do Brasil** e **Bairros do Rio**,
 sem acrescentar opções à configuração dos municípios. O menu funciona por
 teclado, fecha com Escape ou clique fora e indica a página atual.
 
@@ -208,7 +208,7 @@ teclado, fecha com Escape ou clique fora e indica a página atual.
 
 `bairros-rio.html` é o quiz dos **166 bairros oficiais do município do Rio de
 Janeiro**, conforme a base da Prefeitura / IPP consultada em 07/09/2026.
-Cada nome correto colore seu território; o último acerto aparece em rosa.
+Cada nome correto colore seu território; o último acerto aparece em tinta escura.
 Acentos, maiúsculas, espaços e hífens são ignorados. São Cristóvão também
 vale pelo nome abreviado; Freguesia exige Jacarepaguá ou Ilha do Governador.
 Municípios vizinhos, regiões e localidades que não são bairros oficiais não
@@ -247,13 +247,13 @@ recordes, dicas, ambiguidades, layout móvel e regressão básica dos outros mod
 
 ### Quiz dos rios do Brasil
 
-A página `rios.html` (em **Outros modos → Rios do Brasil**) é um segundo quiz, agora de
+A página `rios.html` (em **Outros mapas → Rios do Brasil**) é um segundo quiz, agora de
 hidrografia: digite o nome de um rio (`rio amazonas`, `sao francisco`,
 `paraibadosul` — as mesmas regras frouxas de digitação do quiz principal) e o
 traçado inteiro dele acende no mapa, da nascente à foz. O placar conta os
 quilômetros de rio acesos; a espessura de cada traço acompanha a extensão, e
 os rios ainda não descobertos aparecem como um relevo esmaecido no papel
-(desligável no botão 🌊 Traços) — dá para caçar um meandro intrigante e tentar
+(desligável no botão Traços) — dá para caçar um meandro intrigante e tentar
 adivinhar quem ele é.
 
 Dois conjuntos: **grandes rios** (nível 1 da hidrografia da ANA, 79 alvos) ou
@@ -261,14 +261,14 @@ Dois conjuntos: **grandes rios** (nível 1 da hidrografia da ANA, 79 alvos) ou
 homônimos acendem juntos e contam uma vez — há cinco Rio Verde e seis Rio
 Branco. Nomes com alternativa oficial ("Rio São Manuel ou Teles Pires")
 valem pelas duas. Jogue livre ou **contra o relógio** (minutos à escolha):
-o tempo esgotado encerra a partida sozinho. Dica 💡 aponta o maior que falta;
+o tempo esgotado encerra a partida sozinho. A dica aponta o maior que falta;
 encerrar revela os esquecidos em pontilhado vermelho e registra o recorde no
 navegador — cada combinação de conjunto e duração tem o seu, como nos outros
 modos.
 
 ## Seus pontos cegos
 
-A página `estatisticas.html` (botão 📊 Pontos cegos no topo) guarda, no seu
+A página `estatisticas.html` (botão Pontos cegos no topo) guarda, no seu
 navegador (ou em todos os seus aparelhos, com a conta Google ligada), o que o
 jogo aprendeu sobre o que você sabe de cada município — por **dimensão**, não
 só "já citou" (`js/conhecimento.js`, chave `mapaquiz.conhecimento.v1`):
@@ -289,7 +289,7 @@ nome você sabe mas põe longe do lugar. A contagem antiga (`mapaquiz.citadas.v1
 
 ## Mapa de densidade de municípios
 
-Fora do jogo (em **Outros modos**), a página `densidade.html` mostra um
+Fora do jogo (em **Outros mapas**), a página `densidade.html` mostra um
 mapa de calor do Brasil: cada ponto do território é colorido pela quantidade
 de municípios (sedes municipais) existentes num raio de X km dele — raio
 ajustável de 20 a 500 km. Passe o mouse para ler o valor em qualquer ponto e
@@ -299,7 +299,7 @@ recorde fica no oeste catarinense, na fronteira dos minifúndios de SC e RS).
 
 ## Mapas do Censo 2022: onde mora a população
 
-Duas páginas fora do jogo (em **Outros modos**) mostram a mesma coisa em dois
+Duas páginas fora do jogo (em **Outros mapas**) mostram a mesma coisa em dois
 recortes diferentes do Censo Demográfico 2022 do IBGE:
 
 | Página | Recorte | Unidades | Malha |
@@ -378,17 +378,22 @@ habitantes, 0,004% do país) que perdem a geometria na limpeza topológica.
 - Os pontos descobertos são coloridos pela população do município — do
   amarelo (cidade pequena) ao vinho (São Paulo); a legenda fica no canto do
   mapa.
-- O botão ● Pontos escolhe se os municípios ainda não descobertos aparecem
+- O botão Pontos escolhe se os municípios ainda não descobertos aparecem
   esmaecidos (padrão) ou ficam ocultos até você acertá-los.
-- O botão ⬡ Formas pinta também o território dos municípios marcados, não só
+- A camada Formas pinta também o território dos municípios marcados, não só
   o ponto da sede — acertou Rio de Janeiro, acende o polígono inteiro do
   município. A malha dos 5.570 municípios (~2,4 MB) só é carregada na
   primeira vez que o botão é ligado; quem não usa não paga nada. Com ele
-  ligado aparece o botão ✦ Alta definição, que troca pela malha intermediária
+  ligado aparece o botão Alta definição, que troca pela malha intermediária
   do IBGE (~9,5 MB, 2,5 MB comprimidos): contornos bem mais detalhados para
   quem dá zoom — no mapa inteiro a diferença não aparece.
+- Com as Formas ligadas, "Pintar pela cor" escolhe entre a cor **do estado**
+  (padrão: quatro cores de mapa político, com o tom mais escuro a partir de
+  30 mil, 100 mil e 500 mil habitantes) e a **da população** (a escala dos
+  pontos). Um contorno fino mostra os municípios que ainda faltam, menos no
+  Onde fica?.
 - Passe o mouse sobre uma cidade já revelada/coberta para ver nome, população,
-  área e PIB. Com o botão ⬡ Formas ligado, o território inteiro do município
+  área e PIB. Com o botão Formas ligado, o território inteiro do município
   responde ao mouse — não é preciso acertar o pontinho da sede.
 
 ### Variantes da maratona: nome completo, palavra ou 3 letras
@@ -444,7 +449,7 @@ PIB e área já cobertos, e o canto do mapa lista os últimos palpites certos
 ## Recordes e backup
 
 Cada combinação exata de modo + parâmetros tem seu próprio recorde (maior %;
-em caso de empate, menor tempo), salvo no navegador. O botão 🏆 Recordes lista
+em caso de empate, menor tempo), salvo no navegador. O botão Recordes lista
 todos, com opção de apagar individualmente ou tudo — e de exportar/importar um
 **backup completo** em JSON: recordes, progresso da maratona, o registro dos
 pontos cegos e histórico do Desafio do dia. A importação só mescla
@@ -458,13 +463,13 @@ Cada recorde guarda também a **versão das regras** de pontuação
 (`MUNICIPIOS_META.versao`, no cabeçalho de `data/municipios.js`). Quando uma
 fórmula de pontuação mudar, suba a versão das regras; quando a base do IBGE
 for regenerada, o `build_data.py` grava a nova versão. Recordes de outra
-versão ficam marcados (📐 versão antiga) na lista e o próximo resultado
+versão ficam marcados (versão antiga) na lista e o próximo resultado
 naquela configuração os substitui em vez de ser comparado com eles.
 
 ## Conta Google: sincronização entre aparelhos
 
 Quem joga a maratona no celular e no computador pode **entrar com Google**
-(botão ☁️ no topo, ou em 🏆 Recordes). O que acontece (`js/conta.js`):
+(botão Entrar no topo, ou em Recordes). O que acontece (`js/conta.js`):
 
 - O jogo usa o Google Identity Services (fluxo de token no navegador) e pede
   só o e-mail e o escopo `drive.appdata` — a **pasta de dados de aplicativo**
@@ -500,7 +505,7 @@ testar) em *Origens JavaScript autorizadas* e cole o ID em
 `google.clientId` no `js/config.js`. Sem o ID, o botão não aparece; em
 `file://` o login também fica desligado (o Google exige origem `http(s)`).
 
-O botão 📣 no fim de cada partida compartilha o resultado (menu nativo no
+O botão Compartilhar no fim de cada partida compartilha o resultado (menu nativo no
 celular; copia o texto no desktop) com o link de desafio da mesma
 configuração.
 
@@ -525,9 +530,9 @@ confere a sintaxe de todos os scripts. A GitHub Action em
 | PIB por município (a preços correntes) | IBGE, PIB dos Municípios 2023 (agregado 5938, variável 37) |
 | Coordenadas (sede municipal) | [kelvins/municipios-brasileiros](https://github.com/kelvins/municipios-brasileiros), com seis sedes corrigidas pelo Wikidata/OSM (`CORRECOES_COORD` no `build_data.py`) |
 | Contorno das UFs | IBGE, API de malhas (qualidade máxima) |
-| Forma dos municípios (botão ⬡) | IBGE, API de malhas — qualidade mínima (padrão) e intermediária (✦ Alta definição) |
+| Forma dos municípios (camada Formas) | IBGE, API de malhas — qualidade mínima (padrão) e intermediária (Alta definição) |
 | Grafo de divisas (modos Caminho/Cerco/Mancha/Ponte) | derivado da malha municipal pelo `build_data.py` |
-| Fundo de satélite (botão 🛰️) | NASA Blue Marble Next Generation, 500 m/pixel (domínio público) |
+| Fundo de satélite (camada Satélite) | NASA Blue Marble Next Generation, 500 m/pixel (domínio público) |
 | Traçado e nome dos rios (quiz dos rios) | ANA/SNIRH, base hidrográfica ottocodificada, camadas "Hidrografia nível 1 e 2" |
 
 O grafo de "quem faz divisa com quem" não vem de nenhuma fonte extra: como os
@@ -546,7 +551,7 @@ município — foi assim que apareceram as coordenadas erradas da fonte.
 Os dados ficam embutidos em `data/municipios.js`, `data/brasil_uf.js`,
 `data/malha_municipios.js`, `data/malha_municipios_hd.js` e
 `data/vizinhos.js` para o jogo funcionar offline (inclusive aberto via
-`file://`) — as malhas só são carregadas se o botão ⬡ Formas (e ✦ Alta
+`file://`) — as malhas só são carregadas se o botão Formas (e Alta
 definição) for ligado, e o grafo de divisas só ao entrar num dos modos que o
 usam. Para regenerar a partir das fontes:
 
@@ -571,7 +576,7 @@ polígono; no objetivo "cobrir área", município coberto conta o território
 inteiro (a sede caiu no círculo → a área toda soma); Boa Esperança do Norte
 (MT), criado em 2023, consta com população, área e PIB 0 por não existir no
 Censo 2022 nem no PIB dos Municípios — e, por não existir na malha municipal do IBGE, é o único município
-sem forma no botão ⬡ (fica só o ponto) e fora do grafo de divisas. Ilhabela
+sem forma na camada Formas (fica só o ponto) e fora do grafo de divisas. Ilhabela
 (SP) e Fernando de Noronha (PE) são ilhas: não fazem divisa com ninguém, e
 por isso não servem de origem/destino/semente nos modos de divisas — todos
 os outros 5.568 municípios formam um único bloco conexo.
@@ -591,13 +596,14 @@ mapa-quiz/
 ├── CNAME, ads.txt, robots.txt, sitemap.xml, manifest.webmanifest
 ├── sw.js               # service worker: o jogo abre sem internet após a 1ª visita
 ├── css/                # style.css (geral), censo.css, bairros-rio.css
-├── fonts/              # Sora (OFL), hospedada localmente
+├── fonts/              # Libre Franklin e Libre Caslon Text (OFL), hospedadas localmente
 ├── img/                # ícone, silhueta do Brasil e imagem de compartilhamento
 ├── js/
 │   ├── config.js       # IDs de serviços (GA4, AdSense, Pix) — o único a editar
 │   ├── site.js         # aviso de privacidade, analytics, anúncios, apoio, compartilhar
 │   ├── geo.js          # haversine, rumo, círculos geodésicos, projeção
 │   ├── dados.js        # índice de municípios + busca/normalização de nomes
+│   ├── atlas.js        # as quatro cores dos estados e a escala das Formas
 │   ├── modos.js        # motores dos 13 modos de jogo + grafo de divisas + sorteio com semente
 │   ├── diario.js       # calendário e sorteio do Desafio do dia
 │   ├── recordes.js     # recordes no localStorage (com versão das regras/dados)
@@ -610,7 +616,7 @@ mapa-quiz/
 │   ├── censo-mapa.js   # câmera, coroplético e barras 3D dos mapas do Censo
 │   ├── censo-pagina.js # painel, legenda, busca e carregamento das duas páginas
 │   ├── estatisticas.js # mapa e listas dos pontos cegos
-│   ├── navegacao.js    # menu "Outros modos"
+│   ├── navegacao.js    # menu "Outros mapas"
 │   ├── tutorial.js     # tutorial guiado
 │   └── app.js          # interface, mapa SVG, zoom/pan, Desafio do dia, backup
 ├── data/               # dados embutidos (gerados)
@@ -667,7 +673,7 @@ carrega nada de terceiros e nem mostra o aviso de privacidade:
   ID sem o prefixo `ca-`) — o painel do AdSense mostra a linha exata. Os
   anúncios só passam a aparecer depois que o site é aprovado na revisão do
   AdSense (dias a semanas), e só para quem aceitou o aviso.
-- **`pix`** — chave, nome e cidade do recebedor. Liga o botão ☕ Apoiar, que
+- **`pix`** — chave, nome e cidade do recebedor. Liga o botão Apoiar, que
   copia a chave ou o código "Pix copia e cola" (BR Code gerado no navegador,
   com CRC). `apoioLinks` acrescenta links (apoia.se, Ko-fi…).
 - **`google.clientId`** — ID do cliente OAuth do login com Google (ver

@@ -61,16 +61,17 @@ if __name__ == "__main__":
     open(os.path.join(RAIZ, "img/brasil-silhueta.svg"), "w", encoding="utf-8").write(svg)
     print("silhueta: %d bytes" % len(svg))
 
-    # ícone: silhueta grossa num quadrado escuro com um ponto âmbar (a sede
-    # de um município, como no mapa do jogo)
+    # ícone: silhueta grossa num quadrado cor de mar, como no atlas do jogo,
+    # com um ponto (a sede de um município)
     d2, w2, h2 = gerar(0.5, 72)
     ox, oy = (100 - w2) / 2, (100 - h2) / 2
     icone = (
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'
-        '<rect width="100" height="100" rx="22" fill="#0e1b28"/>'
-        '<g transform="translate(%.1f %.1f)"><path fill="#f5b942" stroke="#f5b942" stroke-width="1.6" stroke-linejoin="round" d="%s"/></g>'
-        '<circle cx="62" cy="58" r="9" fill="#0e1b28"/>'
-        '<circle cx="62" cy="58" r="5" fill="#f0287e"/>'
-        '</svg>') % (ox, oy, d2)
+        '<rect width="100" height="100" fill="#a9dcf0"/>'
+        '<g transform="translate(%.1f %.1f)"><path stroke="#2c2340" stroke-width="8" stroke-linejoin="round" d="%s"/>'
+        '<path fill="#fbe38e" stroke="#fbe38e" stroke-width="1.6" stroke-linejoin="round" d="%s"/></g>'
+        '<circle cx="62" cy="58" r="8" fill="#2c2340"/>'
+        '<circle cx="62" cy="58" r="3.5" fill="#fff"/>'
+        '</svg>') % (ox, oy, d2, d2)
     open(os.path.join(RAIZ, "img/icone.svg"), "w", encoding="utf-8").write(icone)
     print("icone: %d bytes" % len(icone))

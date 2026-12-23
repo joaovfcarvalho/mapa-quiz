@@ -1,0 +1,16 @@
+/* Libre Franklin (textos, 400 a 700) e Libre Caslon Text itálico (nomes do
+   mar), ambas com licença SIL Open Font License 1.1 */
+@font-face {
+  font-family: "Libre Franklin";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("libre-franklin-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Libre Caslon Text";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("libre-caslon-italico-latin.woff2") format("woff2");
+}

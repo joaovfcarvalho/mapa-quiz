@@ -132,7 +132,7 @@ var CENSO_PAGINA = (function () {
       var botao = document.createElement("button");
       botao.type = "button";
       botao.className = "botao-sec";
-      botao.textContent = "↻ Tentar de novo";
+      botao.textContent = "Tentar de novo";
       botao.addEventListener("click", function () {
         elFalhas.hidden = true;
         carregar(falhas.slice(), function () { atualizarUFs(); });
@@ -373,7 +373,7 @@ var CENSO_PAGINA = (function () {
       $("legenda-ticks").innerHTML = ticks.join("");
       $("legenda-titulo").textContent = mapa.metrica === "densidade"
         ? "Densidade (hab/km²)" : "População da unidade (hab.)";
-      $("legenda-vazio").textContent = "▉ sem moradores";
+      $("legenda-vazio").innerHTML = "<i></i>sem moradores";
     }
 
     function atualizarPainel() {
