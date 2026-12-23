@@ -16,14 +16,14 @@ var CENSO_MAPA = (function () {
   var RAD = Math.PI / 180;
 
   // Mesma rampa sequencial de um matiz só do mapa de densidade de municípios —
-  // claro (vazio) → escuro (cheio), sobre o mesmo papel claro.
-  var RAMPA = ["#cde2fb", "#9ec5f4", "#6da7ec", "#3987e5", "#256abf", "#184f95", "#0d366b"];
-  var PAPEL = "#f7f6f3";
-  var COR_VAZIO = "#e4e2dc";   // unidade sem ninguém morando
-  // Fio de contorno cor do papel: sobre o azul escuro das unidades cheias ele
+  // claro (vazio) → escuro (cheio), sobre o mar do atlas.
+  var RAMPA = ["#f9e9f0", "#eec5d5", "#de98b5", "#c96a92", "#a9436f", "#7b2d5b", "#451838"];
+  var PAPEL = "#a9dcf0";
+  var COR_VAZIO = "#ffffff";   // unidade sem ninguém morando
+  // Fio de contorno branco: sobre a cor escura das unidades cheias ele
   // aparece, e sobre as vazias quase some — que é onde ele menos faz falta.
-  var COR_BORDA = "rgba(247,246,243,.55)";
-  var COR_DESTAQUE = "#f5b942";
+  var COR_BORDA = "rgba(255,255,255,.55)";
+  var COR_DESTAQUE = "#ffd23f";
   var BALDES = 64;             // passos discretos da rampa: agrupa o preenchimento
   var ALTURA_MAX = 170;        // px do topo da escala no modo 3D, antes do exagero
 
@@ -376,7 +376,7 @@ var CENSO_MAPA = (function () {
         }
         ctx.closePath();
       }
-      ctx.strokeStyle = "rgba(24,48,74,.5)";
+      ctx.strokeStyle = "rgba(44,35,64,.6)";
       ctx.lineWidth = 0.9;
       ctx.stroke();
     }

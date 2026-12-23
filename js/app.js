@@ -33,10 +33,51 @@
     svg.setAttribute("viewBox", vb.x + " " + vb.y + " " + vb.w + " " + vb.h);
     // fração do mapa visível — o CSS multiplica traços, pontos e letras por
     // esse fator para que fiquem sempre com o mesmo tamanho na tela
-    svg.style.setProperty("--zoom", (vb.w / vbBase.w).toFixed(4));
+    var zoom = vb.w / vbBase.w;
+    svg.style.setProperty("--zoom", zoom.toFixed(4));
+    svg.classList.toggle("perto", zoom < .3);
+    svg.classList.toggle("longe", zoom > .6);
+    svg.style.setProperty("--marca", (zoom * ajusteMarca).toFixed(4));
+    svg.style.setProperty("--letra", (zoom * ajusteLetra).toFixed(4));
     atualizarRotulosFaixas();
   }
+  // Quanto menor o mapa na tela, menores as marcas da partida (pontos e
+  // nomes), que no celular sumiriam: aqui elas são ampliadas até um tamanho legível.
+  // Quem marca poucos municípios amplia tudo; quem marca muitos amplia menos,
+  // para os pontos não virarem um borrão.
+  var ajusteMarca = 1, ajusteLetra = 1;
+  var POUCAS_MARCAS = { ondestou: 1, clique: 1, caminho: 1, cerco: 1, ponte: 1, maiormenor: 1 };
+  var ESCALA_LEGIVEL = 1.15; // px na tela por unidade do mapa
+  function ajustarMarcas() {
+    var rect = svg.getBoundingClientRect();
+    var escala = Math.min(rect.width / vbBase.w, rect.height / vbBase.h);
+    var total = escala > 0 ? Math.max(1, ESCALA_LEGIVEL / escala) : 1;
+    var parcial = Math.min(total, 1.6);
+    // na maratona e no estudo os pontos são milhares, e só o último tem nome
+    var milhares = jogoModo === "maratona" || jogoModo === "estudo";
+    ajusteMarca = POUCAS_MARCAS[jogoModo] ? Math.max(1.6, total) : milhares ? 1 : parcial;
+    ajusteLetra = POUCAS_MARCAS[jogoModo] || milhares ? total : parcial;
+    aplicarViewBox();
+    escreverGraus();
+  }
+  // as longitudes escritas na borda de baixo do mapa da tela inicial
+  function escreverGraus() {
+    var el = $("graus");
+    if (document.body.dataset.tela !== "modos" || !el.offsetParent) return;
+    var m = medidaMapa(), borda = el.getBoundingClientRect();
+    el.innerHTML = "";
+    for (var lng = -100; lng <= -10; lng += 10) {
+      var x = m.x0 + (proj.x(lng) - vb.x) * m.escala - borda.left;
+      if (x + borda.left < 380 || x > borda.width - 30) continue; // o cartão do desafio fica por cima
+      var s = document.createElement("span");
+      s.textContent = -lng + "° O";
+      s.style.left = Math.round(x) + "px";
+      el.appendChild(s);
+    }
+  }
   aplicarViewBox();
+  if (window.ResizeObserver) new ResizeObserver(ajustarMarcas).observe(svg);
+  else window.addEventListener("resize", ajustarMarcas);
 
   // O <svg> estica para preencher o painel, mas o conteúdo do viewBox é
   // encaixado com escala uniforme e centralizado (preserveAspectRatio padrão,
@@ -68,9 +109,13 @@
     return e;
   }
 
+  var gMar = elSvg("g", { "class": "mar" }); // coordenadas, nomes do mar e o halo da costa
   var gEstados = elSvg("g", {});
+  var gContornos = elSvg("g", { visibility: "hidden" }); // municípios que ainda faltam (botão Formas)
   var gFaixas = elSvg("g", {});
-  var gMalha = elSvg("g", { visibility: "hidden" }); // formas dos municípios (botão ⬡)
+  var gMalha = elSvg("g", { visibility: "hidden" }); // formas dos municípios (botão Formas)
+  var gNomesUF = elSvg("g", { "class": "nomes-uf" }); // só na tela inicial
+  var gDivisas = elSvg("g", {}); // as divisas dos estados de novo, por cima das formas
   var gCirculos = elSvg("g", {});
   var gCidades = elSvg("g", {});
   var gMarcas = elSvg("g", {});
@@ -78,6 +123,11 @@
   // fundo de satélite (NASA Blue Marble, recortado nos mesmos limites do
   // mapa — como a projeção é equiretangular, a imagem esticada no viewBox
   // alinha com os contornos); só é baixado na primeira vez que for ligado
+  // botão de camada: aceso = a camada está à vista
+  function marcarBotao(id, ligado) {
+    $(id).classList.toggle("ativo", ligado);
+    $(id).setAttribute("aria-pressed", ligado ? "true" : "false");
+  }
   var LS_SATELITE = "mapaquiz.satelite";
   var imgSatelite = null;
   function setSatelite(ligado) {
@@ -91,7 +141,8 @@
     }
     if (imgSatelite) imgSatelite.setAttribute("visibility", ligado ? "visible" : "hidden");
     svg.classList.toggle("satelite", ligado);
-    $("btn-satelite").classList.toggle("ativo", ligado);
+    document.body.classList.toggle("com-satelite", ligado);
+    marcarBotao("btn-satelite", ligado);
     try { localStorage.setItem(LS_SATELITE, ligado ? "1" : "0"); } catch (e) {}
   }
 
@@ -99,20 +150,73 @@
   var LS_PONTOS = "mapaquiz.pontos";
   function setPontosOcultos(ocultos) {
     svg.classList.toggle("sem-pontos", ocultos);
-    $("btn-pontos").classList.toggle("ativo", ocultos);
+    marcarBotao("btn-pontos", !ocultos);
     $("btn-pontos").title = ocultos
       ? "Pontos não descobertos estão ocultos — clique para mostrá-los esmaecidos"
       : "Pontos não descobertos aparecem esmaecidos — clique para ocultá-los";
     try { localStorage.setItem(LS_PONTOS, ocultos ? "1" : "0"); } catch (e) {}
   }
 
-  // contorno das UFs
-  BRASIL_UF.forEach(function (anel) {
-    var d = anel.map(function (p, i) {
+  function dAnel(anel) {
+    return anel.map(function (p, i) {
       return (i === 0 ? "M" : "L") + proj.x(p[0]).toFixed(1) + " " + proj.y(p[1]).toFixed(1);
     }).join("") + "Z";
-    elSvg("path", { d: d, "class": "estado" }, gEstados);
+  }
+
+  // contorno das UFs, cada uma na sua cor de atlas (js/atlas.js); as maiores
+  // primeiro, para o DF ficar por cima de Goiás
+  var aneisUF = ATLAS.aneisPorUF(BRASIL_UF, DADOS.municipios);
+  aneisUF.forEach(function (a) {
+    elSvg("path", { d: dAnel(a.anel), "class": "estado uf-cor-" + ATLAS.COR_UF[a.uf] }, gEstados);
   });
+
+  // o mar do atlas: linhas de coordenadas a cada 10 graus (a cada 2 com o
+  // mapa aproximado), o halo claro da costa e o nome dos oceanos
+  (function () {
+    function grade(passo, classe) {
+      var d = "";
+      for (var lng = -120; lng <= 10; lng += passo) {
+        d += "M" + proj.x(lng).toFixed(1) + " " + proj.y(40).toFixed(1) + "V" + proj.y(-70).toFixed(1);
+      }
+      for (var lat = -70; lat <= 40; lat += passo) {
+        d += "M" + proj.x(-120).toFixed(1) + " " + proj.y(lat).toFixed(1) + "H" + proj.x(10).toFixed(1);
+      }
+      elSvg("path", { d: d, "class": classe }, gMar);
+    }
+    grade(10, "coordenada");
+    grade(2, "coordenada fina");
+    var costa = aneisUF.map(function (a) { return dAnel(a.anel); }).join("");
+    elSvg("path", { d: costa, "class": "divisa" }, gDivisas);
+    // o halo é um traço largo e translúcido, caro de redesenhar a cada quadro
+    // de arrasto: usa o contorno com poucos pontos (e só no mapa afastado,
+    // onde a diferença não aparece)
+    var PASSO_HALO = 4; // unidades do mapa entre um ponto e o seguinte
+    var halo = aneisUF.map(function (a) {
+      var ux = Infinity, uy = Infinity;
+      return dAnel(a.anel.filter(function (p) {
+        var x = proj.x(p[0]), y = proj.y(p[1]);
+        if (Math.abs(x - ux) + Math.abs(y - uy) < PASSO_HALO) return false;
+        ux = x; uy = y;
+        return true;
+      }));
+    }).join("");
+    elSvg("path", { d: halo, "class": "halo largo" }, gMar);
+    elSvg("path", { d: halo, "class": "halo" }, gMar);
+    function mar(nome, lng, lat, giro) {
+      var x = proj.x(lng), y = proj.y(lat);
+      var t = elSvg("text", {
+        x: x.toFixed(1), y: y.toFixed(1), "class": "nome-mar",
+        transform: "rotate(" + giro + " " + x.toFixed(1) + " " + y.toFixed(1) + ")",
+      }, gMar);
+      t.textContent = nome;
+      return t;
+    }
+    mar("Oceano Atlântico", -39.3, -26.2, -50);
+    mar("Oceano Pacífico", -77.3, -19.2, 0).classList.add("pacifico");
+    ATLAS.NOMES_NO_MAPA.forEach(function (n) {
+      elSvg("text", { x: proj.x(n[1]).toFixed(1), y: proj.y(n[2]).toFixed(1) }, gNomesUF).textContent = n[0];
+    });
+  })();
 
   // pontos das cidades (um <circle> por município, reaproveitado entre
   // partidas); tamanho igual para todos — o tamanho não pode entregar a
@@ -129,11 +233,11 @@
   });
 
   // ------------------------------------------------------------------
-  // Forma dos municípios (botão ⬡ Formas): cada município marcado ganha,
+  // Forma dos municípios (botão Formas): cada município marcado ganha,
   // além do ponto da sede, o polígono do território. Há duas malhas, ambas
   // carregadas só na primeira vez que forem pedidas — quem não usa não paga:
   // a padrão (IBGE qualidade mínima, ~2,4 MB) e a de alta definição (botão
-  // ✦, IBGE qualidade intermediária, ~9,5 MB), para quem dá zoom.
+  // Alta definição, IBGE qualidade intermediária, ~9,5 MB), para quem dá zoom.
   var LS_FORMAS = "mapaquiz.formas";
   var LS_FORMAS_HD = "mapaquiz.formas.hd";
   var formasLigadas = false;
@@ -152,15 +256,52 @@
     var malha = malhaAtiva();
     var aneis = malha && malha[id];
     if (!aneis) return null; // sem forma na malha (ex.: município criado depois de 2022)
-    return aneis.map(function (anel) {
-      return anel.map(function (p, i) {
-        return (i === 0 ? "M" : "L") + proj.x(p[0]).toFixed(1) + " " + proj.y(p[1]).toFixed(1);
-      }).join("") + "Z";
-    }).join("");
+    return aneis.map(dAnel).join("");
   }
 
-  // Espelha no polígono o estado atual do ponto: mesmas classes de marcação e
-  // mesma cor inline (população ou distância) — uma única fonte de verdade.
+  // Com as Formas ligadas o território ganha a cor do estado (tons mais
+  // fortes nos municípios mais populosos) ou, no botão "da população", a
+  // mesma cor do ponto. No Onde estou? vale sempre a cor da distância.
+  var LS_FORMAS_COR = "mapaquiz.formas.cor";
+  var formasCor = "estado";
+  function corDaForma(mun, corDoPonto) {
+    if (!corDoPonto || formasCor === "pop" || jogoModo === "ondestou") return corDoPonto;
+    return ATLAS.corMunicipio(mun.uf, mun.pop);
+  }
+  function setFormasCor(cor) {
+    formasCor = cor === "pop" ? "pop" : "estado";
+    marcarBotao("btn-cor-estado", formasCor === "estado");
+    marcarBotao("btn-cor-pop", formasCor === "pop");
+    svg.classList.toggle("cor-pop", formasCor === "pop");
+    try { localStorage.setItem(LS_FORMAS_COR, formasCor); } catch (e) {}
+    sincronizarFormas();
+    atualizarLegenda();
+  }
+
+  // O contorno fino dos municípios que ainda faltam: um <path> por UF (o
+  // navegador descarta os que estão fora da tela), montado uma vez por malha.
+  var contornos = {}; // UF -> <path>
+  function desenharContornos() {
+    if (Object.keys(contornos).length) return;
+    var porUF = {};
+    DADOS.municipios.forEach(function (m) {
+      var d = dMunicipio(m.id);
+      if (d) porUF[m.uf] = (porUF[m.uf] || "") + d;
+    });
+    Object.keys(porUF).forEach(function (uf) {
+      contornos[uf] = elSvg("path", { d: porUF[uf], "class": "contorno" }, gContornos);
+    });
+    aplicarRegiaoContornos();
+  }
+  var regiaoAplicada = null;
+  function aplicarRegiaoContornos() {
+    Object.keys(contornos).forEach(function (uf) {
+      contornos[uf].classList.toggle("fora", !!regiaoAplicada && uf !== regiaoAplicada);
+    });
+  }
+
+  // Espelha no polígono o estado atual do ponto: mesmas classes de marcação,
+  // com a cor de corDaForma — o ponto é a única fonte de verdade.
   function sincronizarForma(mun) {
     if (!formasLigadas || !malhaAtiva()) return;
     var p = pontos[mun.idx];
@@ -172,14 +313,16 @@
     }
     if (!f) {
       var d = dMunicipio(mun.id);
-      if (!d) return; // fica só o ponto
+      if (!d) { p.setAttribute("data-sem-forma", ""); return; } // fica só o ponto
       f = formas[mun.idx] = elSvg("path", { d: d, "fill-rule": "evenodd", "data-idx": mun.idx }, gMalha);
     }
     f.setAttribute("class", classe.replace("cidade", "municipio"));
-    f.style.fill = p.style.fill;
+    f.style.fill = corDaForma(mun, p.style.fill);
   }
   function sincronizarFormas() {
     if (!formasLigadas || !malhaAtiva()) return;
+    svg.classList.add("com-formas");
+    desenharContornos();
     DADOS.municipios.forEach(sincronizarForma);
   }
 
@@ -212,8 +355,12 @@
   function setFormas(ligado) {
     formasLigadas = ligado;
     gMalha.setAttribute("visibility", ligado ? "visible" : "hidden");
-    $("btn-formas").classList.toggle("ativo", ligado);
+    gContornos.setAttribute("visibility", ligado ? "visible" : "hidden");
+    if (!ligado) svg.classList.remove("com-formas");
+    marcarBotao("btn-formas", ligado);
     $("btn-formas-hd").hidden = !ligado;
+    $("cores-formas").hidden = !ligado;
+    atualizarLegenda();
     try { localStorage.setItem(LS_FORMAS, ligado ? "1" : "0"); } catch (e) {}
     if (ligado) carregarMalha(formasHD ? "hd" : "padrao");
   }
@@ -222,10 +369,12 @@
   // malha); sincronizarFormas os recria a partir das classes dos pontos.
   function setFormasHD(hd) {
     formasHD = hd;
-    $("btn-formas-hd").classList.toggle("ativo", hd);
+    marcarBotao("btn-formas-hd", hd);
     try { localStorage.setItem(LS_FORMAS_HD, hd ? "1" : "0"); } catch (e) {}
     formas.forEach(function (f) { f.remove(); });
     formas = [];
+    gContornos.innerHTML = "";
+    contornos = {};
     if (formasLigadas) carregarMalha(hd ? "hd" : "padrao");
   }
 
@@ -382,6 +531,8 @@
     DADOS.municipios.forEach(function (m) {
       pontos[m.idx].classList.toggle("fora", !!uf && m.uf !== uf);
     });
+    regiaoAplicada = uf;
+    aplicarRegiaoContornos();
   }
 
   function extentDe(lista, margem) {
@@ -476,20 +627,20 @@
 
   // ícone e nome de cada modo (cabeçalhos da tela de configuração e da partida)
   var INFO_MODOS = {
-    dist: { icone: "🎯", nome: "Círculos por distância" },
-    pop: { icone: "⭕", nome: "Círculos por população" },
-    faixas: { icone: "📐", nome: "Faixas do mapa" },
-    topn: { icone: "🏙️", nome: "Top N cidades" },
-    ondestou: { icone: "🧭", nome: "Onde estou?" },
-    clique: { icone: "📌", nome: "Onde fica?" },
-    maratona: { icone: "🏃", nome: "Maratona completa" },
-    estudo: { icone: "📖", nome: "Modo estudo" },
-    caminho: { icone: "🚗", nome: "Caminho por divisas" },
-    cerco: { icone: "🏰", nome: "Cerco" },
-    mancha: { icone: "🌱", nome: "Mancha" },
-    ponte: { icone: "🌉", nome: "Ponte" },
-    maiormenor: { icone: "⚖️", nome: "Maior ou menor?" },
-    diario: { icone: "📅", nome: "Desafio do dia" },
+    dist: { grupo: "cobrir", nome: "Círculos por distância" },
+    pop: { grupo: "cobrir", nome: "Círculos por população" },
+    faixas: { grupo: "memoria", nome: "Faixas do mapa" },
+    topn: { grupo: "memoria", nome: "Top N cidades" },
+    ondestou: { grupo: "caca", nome: "Onde estou?" },
+    clique: { grupo: "caca", nome: "Onde fica?" },
+    maratona: { grupo: "memoria", nome: "Maratona completa" },
+    estudo: { grupo: "estudo", nome: "Modo estudo" },
+    caminho: { grupo: "divisas", nome: "Caminho por divisas" },
+    cerco: { grupo: "divisas", nome: "Cerco" },
+    mancha: { grupo: "divisas", nome: "Mancha" },
+    ponte: { grupo: "divisas", nome: "Ponte" },
+    maiormenor: { grupo: "comece", nome: "Maior ou menor?" },
+    diario: { grupo: "caca", nome: "Desafio do dia" },
   };
 
   // modos que precisam do grafo de divisas (data/vizinhos.js, ~360 KB,
@@ -512,7 +663,7 @@
       s.remove();
       var esperando = vizinhosCbs.length > 0;
       vizinhosCbs = null; // a próxima tentativa recomeça do zero
-      cancelarInicioPendente(); // o ▶ volta a valer para tentar de novo
+      cancelarInicioPendente(); // o Iniciar volta a valer para tentar de novo
       if (!silencioso || esperando) {
         alert("Não deu para carregar o mapa de divisas (~360 KB) — é preciso internet na primeira vez.");
       }
@@ -527,16 +678,19 @@
   // o iniciar() ainda leva o foco ao campo de palpite logo depois.
   var FOCO_TELA = { modos: "card-diario", config: "config-titulo", jogo: "jogo-titulo" };
   function mostrarTela(nome) {
-    var mudou = $(TELAS[nome]).hidden;
+    var mudou = $(TELAS[nome]).hidden || document.body.dataset.tela !== nome;
+    document.body.dataset.tela = nome; // o CSS monta cada tela em volta do mapa
     Object.keys(TELAS).forEach(function (t) {
       $(TELAS[t]).hidden = t !== nome;
     });
     if (mudou) {
+      window.scrollTo(0, 0); // no celular a tela inicial rola a página toda
       var alvoFoco = $(FOCO_TELA[nome]);
       if (alvoFoco) alvoFoco.focus({ preventScroll: true });
     }
     if (nome !== "jogo") $("recentes-maratona").hidden = true;
     if (nome === "modos") {
+      escreverGraus();
       atualizarCardDiario();
       atualizarConviteMaratona();
       // o bloco de anúncio do fim da lista só pode ser preenchido com a
@@ -621,8 +775,26 @@
       emojisDiario(res) + " " + (res.venceu
         ? total + (total === 1 ? " palpite" : " palpites")
         : "não achei") +
-      (seq > 1 ? "\n🔥 " + seq + " dias seguidos" : "") +
-      "\n" + SITE.dominio.replace(/^https?:\/\//, "").replace(/\/$/, "");
+      (seq > 1 ? "\n🔥 " + seq + " dias seguidos" : "");
+  }
+  // os números de todos os seus desafios do dia; a faixa de hoje em destaque
+  function estatisticasDiario(dados, resHoje) {
+    var e = DIARIO.estatisticas(dados.dias);
+    var maior = Math.max.apply(null, e.faixas.concat(1));
+    var faixaHoje = resHoje.venceu ? DIARIO.faixaDe(resHoje) : -1;
+    function numero(v, rotulo) { return "<div><b>" + v + "</b><small>" + rotulo + "</small></div>"; }
+    return "<div class='diario-numeros'>" +
+      numero(e.jogados, e.jogados === 1 ? "jogado" : "jogados") +
+      numero(fmtPct(e.jogados ? e.vitorias / e.jogados : 0), "de acerto") +
+      numero(e.melhorSequencia, "melhor sequência") + "</div>" +
+      (e.vitorias === 0 ? "" :
+        "<div class='diario-faixas'><div class='diario-faixas-titulo'>Palpites até achar</div>" +
+        e.faixas.map(function (n, i) {
+          var f = DIARIO.FAIXAS[i];
+          return "<div class='diario-faixa" + (i === faixaHoje ? " hoje" : "") + "'><span>" +
+            (f[1] === Infinity ? f[0] + "+" : f[0] + "–" + f[1]) + "</span><i style='width:" +
+            Math.round(70 * n / maior) + "%'></i><b>" + n + "</b></div>";
+        }).join("") + "</div>");
   }
   function tempoAteAmanha() {
     var seg = DIARIO.segundosAteAmanha();
@@ -647,7 +819,7 @@
     function relogio() {
       if ($("tela-modos").hidden) { clearInterval(relogioCardDiario); return; }
       if (diaDeHoje().chave !== hoje.chave) { atualizarCardDiario(); return; }
-      if (feito) $("diario-status").textContent = (seq > 0 ? "🔥 " + txtSeq + " · " : "") + "próximo em " + tempoAteAmanha();
+      if (feito) $("diario-status").textContent = (seq > 0 ? txtSeq + " · " : "") + "próximo em " + tempoAteAmanha();
     }
     if (feito) {
       var total = (res.dists || []).length + (res.dicas || 0);
@@ -658,13 +830,13 @@
     } else if (res) {
       $("diario-titulo").textContent = "Continue o desafio de hoje";
       $("diario-sub").textContent = (emojisDiario(res) || "Nenhum palpite ainda") + " · o secreto continua esperando";
-      $("diario-status").textContent = "▶ Continuar";
+      $("diario-status").textContent = "Continuar";
     } else {
       $("diario-titulo").textContent = "Ache o município secreto de hoje";
       $("diario-sub").textContent = "O mesmo para todo mundo, um por dia. Cada palpite diz a distância e a direção.";
       $("diario-status").textContent = seq > 0
-        ? "🔥 " + txtSeq + " — jogue hoje para manter"
-        : "▶ Jogar agora";
+        ? txtSeq + " — jogue hoje para manter"
+        : "Jogar agora";
     }
     relogio();
     relogioCardDiario = setInterval(relogio, 1000);
@@ -748,13 +920,22 @@
     clearInterval(timerInt);
     jogo = null;
     document.body.classList.remove("jogo-ativo");
-    $("legenda-pop").hidden = true;
-    $("legenda-dist").hidden = true;
+    atualizarLegenda();
     svg.classList.remove("modo-clique");
     limparCamadasDeJogo();
     aplicarRegiao(null);
     vb = { x: vbBase.x, y: vbBase.y, w: vbBase.w, h: vbBase.h };
     aplicarViewBox();
+  }
+
+  // a legenda acompanha o que está pintado: distância no Onde estou?, os
+  // quatro tons de cada estado com as Formas, ou a escala de população
+  function atualizarLegenda() {
+    var porEstado = formasLigadas && formasCor === "estado";
+    var semPop = !jogo || jogoModo === "ondestou" || jogoModo === "clique";
+    $("legenda-dist").hidden = !jogo || jogoModo !== "ondestou";
+    $("legenda-estado").hidden = semPop || !porEstado;
+    $("legenda-pop").hidden = semPop || porEstado;
   }
 
   function selecionarModo(modo) {
@@ -763,7 +944,7 @@
     document.querySelectorAll(".config-modo").forEach(function (div) {
       div.hidden = div.dataset.modo !== modo;
     });
-    $("config-icone").textContent = INFO_MODOS[modo].icone;
+    $("config-icone").className = "cor-grupo grupo-" + INFO_MODOS[modo].grupo;
     $("config-titulo").textContent = INFO_MODOS[modo].nome;
     $("descricao-modo").textContent = DESCRICOES[modo];
     $("btn-desafio").hidden = modo === "maratona" || modo === "estudo";
@@ -1065,10 +1246,10 @@
     $("rotulo-maratona-conectivos").hidden = $("cfg-maratona-variante").value !== "palavra";
     var lido = lerConfig();
     var el = $("recorde-atual");
-    $("btn-iniciar").textContent = "▶ Iniciar jogo";
+    $("btn-iniciar").textContent = "Iniciar jogo";
     atualizarResumoConfig(lido);
     if (lido.erro) {
-      el.innerHTML = "⚠️ " + lido.erro;
+      el.innerHTML = lido.erro;
       if ($("config-avancado").hidden) setPersonalizar(true); // o erro está num campo dobrado
       return;
     }
@@ -1085,32 +1266,32 @@
       var conta = window.CONTA ? CONTA.estado() : { disponivel: false };
       var onde = !conta.disponivel ? ""
         : conta.ligado
-        ? "<br>☁️ " + (conta.pendente ? "Sincronização pendente" : "Sincronizado com a conta Google" +
+        ? "<br>" + (conta.pendente ? "Sincronização pendente" : "Sincronizado com a conta Google" +
             (conta.ultimaSync ? " " + CONTA.tempoDesde(conta.ultimaSync) : "")) + "."
-        : "<br>💾 Salvo <b>só neste aparelho</b> — <a href='#' id='link-conta-maratona'>entre com Google</a> para continuar no celular e no computador.";
+        : "<br>Salvo <b>só neste aparelho</b> — <a href='#' id='link-conta-maratona'>entre com Google</a> para continuar no celular e no computador.";
       el.innerHTML = (n === 0
-        ? "🏃 Você ainda não começou a " + qual + " desta região (" + fmtInt(total) + " municípios te esperam)."
-        : "🏃 Progresso salvo na " + qual + ": <b>" + fmtInt(n) + "</b> de " + fmtInt(total) +
+        ? "Você ainda não começou a " + qual + " desta região (" + fmtInt(total) + " municípios te esperam)."
+        : "Progresso salvo na " + qual + ": <b>" + fmtInt(n) + "</b> de " + fmtInt(total) +
           " municípios (<b>" + fmtPct(n / total) + "</b>) em " + fmtTempo(prog.tempoSeg || 0) + ".") + onde;
       var link = $("link-conta-maratona");
       if (link) link.addEventListener("click", function (ev) { ev.preventDefault(); abrirRecordes(); });
-      $("btn-iniciar").textContent = n === 0 ? "▶ Iniciar maratona" : "▶ Continuar maratona";
+      $("btn-iniciar").textContent = n === 0 ? "Iniciar maratona" : "Continuar maratona";
       return;
     }
     if (modoAtual === "estudo") {
-      el.innerHTML = "📖 Modo livre: sem pontuação, sem relógio, sem recordes — só você e o mapa.";
-      $("btn-iniciar").textContent = "▶ Abrir o modo estudo";
+      el.innerHTML = "Modo livre: sem pontuação, sem relógio, sem recordes — só você e o mapa.";
+      $("btn-iniciar").textContent = "Abrir o modo estudo";
       return;
     }
     var rec = RECORDES.obter(lido.chave);
     if (!rec) {
-      el.innerHTML = "🏅 Você ainda não jogou nesta configuração.";
+      el.innerHTML = "Você ainda não jogou nesta configuração.";
     } else {
-      el.innerHTML = "🏅 Seu recorde nesta configuração: <b>" + fmtPct(rec.pct) + "</b>" +
+      el.innerHTML = "Seu recorde nesta configuração: <b>" + fmtPct(rec.pct) + "</b>" +
         (rec.placar ? " (" + RECORDES.escaparHtml(rec.placar) + ")" : "") +
         " · tempo " + fmtTempo(rec.tempoSeg) +
         " · " + RECORDES.escaparHtml(rec.jogos) + (rec.jogos === 1 ? " jogo" : " jogos") +
-        (RECORDES.ehAtual(rec) ? "" : " · 📐 versão antiga das regras/dados");
+        (RECORDES.ehAtual(rec) ? "" : " · versão antiga das regras/dados");
     }
   }
 
@@ -1146,7 +1327,7 @@
   }
 
   // Início que espera o grafo de divisas ou a sincronização da conta: um só
-  // por vez (o ▶ fica desligado), e cancelado se o jogador sair da tela —
+  // por vez (o Iniciar fica desligado), e cancelado se o jogador sair da tela —
   // o retorno atrasado não pode abrir uma partida que ninguém pediu mais,
   // nem gastar duas vezes a semente de um link de desafio.
   var inicioPendente = null;
@@ -1194,7 +1375,7 @@
     // aparelho (com prazo curto: a rede não segura a partida) e volta aqui
     if (modoAtual === "maratona" && window.CONTA && CONTA.estado().ligado && !(pend && pend.sincronizou)) {
       var esperaConta = esperarInicio(true);
-      $("btn-iniciar").textContent = "☁️ Buscando seu progresso…";
+      $("btn-iniciar").textContent = "Buscando seu progresso…";
       CONTA.sincronizarNoGesto("inicio", 6000, function () {
         if (esperaConta !== inicioPendente) return; // saiu da tela ou cancelou
         atualizarRecordeUI();
@@ -1249,7 +1430,7 @@
     } else jogo = new MODOS.JogoFaixas(lido.cfg);
     if (jogo.erroInicial) {
       // ex.: alvo do cerco é uma ilha, par da ponte não conecta na região
-      $("recorde-atual").innerHTML = "⚠️ " + jogo.erroInicial;
+      $("recorde-atual").innerHTML = jogo.erroInicial;
       jogo = null;
       document.body.classList.remove("jogo-ativo");
       mostrarTela("config");
@@ -1258,6 +1439,7 @@
     // no Cerco os vizinhos valem de qualquer UF — nada some do mapa
     aplicarRegiao(jogoModo === "cerco" ? null : jogo.cfg.uf || null);
     enquadrarUniverso(jogo);
+    ajustarMarcas();
 
     CONHECIMENTO.novaPartida();
     dicasUsadas = 0;
@@ -1269,7 +1451,7 @@
     else seguinteSugerido = null;
     document.querySelectorAll(".anuncio[data-slot='resultado']").forEach(function (a) { a.hidden = true; });
     var info = INFO_MODOS[diarioAtual ? "diario" : jogoModo];
-    $("jogo-titulo").textContent = info.icone + " " + info.nome;
+    $("jogo-titulo").textContent = info.nome;
     if (!refazendoDiario) {
       SITE.rastrear("partida_iniciada", { modo: diarioAtual ? "diario" : jogoModo, regiao: jogo.cfg.uf || "BR" });
     }
@@ -1303,7 +1485,7 @@
       ? "Digite as 3 primeiras letras… (ex.: ita ou ita mg)"
       : jogoModo === "maratona" && jogo.cfg.palavra
       ? "Digite uma palavra… (ex.: são ou rita sp)"
-      : "Digite uma cidade… (ex.: Campinas ou Bom Jesus, RS)";
+      : "Digite uma cidade";
 
     // o modo de clique esconde o campo de texto (a resposta é no mapa) e
     // todos os pontos de cidade — nada pode entregar as posições; o Maior ou
@@ -1321,15 +1503,15 @@
     if (jogoModo === "maratona") renderUltimosMaratona();
     prepararTermosMaratona();
     $("btn-encerrar").textContent =
-      jogoModo === "maratona" ? "⏸ Pausar (o progresso fica salvo)" :
-      jogoModo === "ondestou" ? "🏳️ Desistir / revelar o município" :
-      jogoModo === "clique" ? "🏳️ Encerrar a partida" :
-      jogoModo === "caminho" ? "🏳️ Desistir / revelar o caminho mínimo" :
-      jogoModo === "ponte" ? "🏳️ Desistir / revelar uma ligação mínima" :
-      jogoModo === "cerco" ? "🏳️ Encerrar / revelar os vizinhos" :
-      jogoModo === "mancha" ? "🏁 Encerrar a mancha" :
-      jogoModo === "maiormenor" ? "🏳️ Encerrar a partida" :
-      "🏳️ Encerrar / revelar respostas";
+      jogoModo === "maratona" ? "Pausar (o progresso fica salvo)" :
+      jogoModo === "ondestou" ? "Desistir / revelar o município" :
+      jogoModo === "clique" ? "Encerrar a partida" :
+      jogoModo === "caminho" ? "Desistir / revelar o caminho mínimo" :
+      jogoModo === "ponte" ? "Desistir / revelar uma ligação mínima" :
+      jogoModo === "cerco" ? "Encerrar / revelar os vizinhos" :
+      jogoModo === "mancha" ? "Encerrar a mancha" :
+      jogoModo === "maiormenor" ? "Encerrar a partida" :
+      "Encerrar / revelar respostas";
 
     if (jogoModo === "maiormenor") {
       mostrarRodadaComparar();
@@ -1348,7 +1530,7 @@
       montarListaMaratona(jogo);
     } else if (jogoModo === "estudo") {
       // tudo revelado de cara: cada ponto ganha cor de população, tooltip e
-      // clique (e a forma do território, com o botão ⬡ ligado)
+      // clique (e a forma do território, com o botão Formas ligado)
       estudoSel = null;
       jogo.universo.forEach(function (m) { pintarPonto(m, "achada"); });
       montarListaEstudo(jogo);
@@ -1371,8 +1553,7 @@
       });
     }
     atualizarMissao();
-    $("legenda-pop").hidden = jogoModo === "ondestou" || jogoModo === "clique";
-    $("legenda-dist").hidden = jogoModo !== "ondestou";
+    atualizarLegenda();
     limiteSeg = jogo.cfg.tempoMin ? jogo.cfg.tempoMin * 60 : null;
     inicioMs = Date.now() - tempoPrevio * 1000;
     atualizarPlacar();
@@ -1388,7 +1569,7 @@
     var btn = $("btn-dica");
     if (jogoModo === "maratona") {
       var emGrupo = jogo.cfg.palavra || jogo.cfg.prefixo;
-      btn.textContent = emGrupo ? "💡 Dica (grátis) · inicial e quantidade" : "💡 Dica (grátis) · o maior que falta";
+      btn.textContent = emGrupo ? "Dica (grátis) · inicial e quantidade" : "Dica (grátis) · o maior que falta";
       btn.title = emGrupo ? "Mostra a inicial e quantas cidades novas " + (jogo.cfg.prefixo ? "o próximo prefixo" : "a próxima palavra") +
         " completa, sem revelar a resposta" : "Mostra pistas do maior município que ainda falta";
       btn.disabled = false;
@@ -1396,9 +1577,9 @@
     }
     // nos modos de divisas as dicas são ilimitadas, mas cada uma tem custo
     if (jogoModo === "caminho" || jogoModo === "ponte" || jogoModo === "mancha") {
-      btn.textContent = jogoModo === "caminho" ? "💡 Dica · custa +1 salto"
-        : jogoModo === "ponte" ? "💡 Dica · custa +1 município"
-        : "💡 Dica · desconta 1 município";
+      btn.textContent = jogoModo === "caminho" ? "Dica · custa +1 salto"
+        : jogoModo === "ponte" ? "Dica · custa +1 município"
+        : "Dica · desconta 1 município";
       btn.title = jogoModo === "caminho"
         ? "Pistas do próximo município de um caminho mínimo — cada dica custa +1 salto"
         : jogoModo === "ponte"
@@ -1411,13 +1592,13 @@
     if (jogoModo === "ondestou") {
       // o rótulo diz o que a próxima dica revela: o jogador sabe o que compra
       btn.textContent = restantes === 0
-        ? "💡 As 3 dicas já foram usadas"
-        : "💡 Dica " + (4 - restantes) + " de 3: revelar " + DICAS_ONDE[3 - restantes] + " · custa +1 palpite";
+        ? "As 3 dicas já foram usadas"
+        : "Dica " + (4 - restantes) + " de 3: revelar " + DICAS_ONDE[3 - restantes] + " · custa +1 palpite";
       btn.title = "Cada dica conta como um palpite no resultado";
     } else {
       btn.textContent = restantes === 0
-        ? "💡 As 3 dicas já foram usadas"
-        : "💡 Dica (" + restantes + " restante" + (restantes === 1 ? "" : "s") + ") · desconta 1 acerto";
+        ? "As 3 dicas já foram usadas"
+        : "Dica (" + restantes + " restante" + (restantes === 1 ? "" : "s") + ") · desconta 1 acerto";
       btn.title = "Pistas do maior alvo que falta — cada dica desconta 1 acerto do resultado";
     }
     btn.disabled = restantes === 0 || !jogo || jogo.encerrado;
@@ -1445,26 +1626,22 @@
     var linhas = [];
     var pct = jogo.pct();
     var barra = pct;
+    var grande = null; // o número da partida e o que ele conta
     if (jogoModo === "dist" && jogo.cfg.metrica === "cidades") {
-      linhas.push("Cidades cobertas: <b>" + fmtInt(jogo.cobertos.size) + "</b> de " +
-        fmtInt(jogo.universo.length) + " (<b>" + fmtPct(pct) + "</b>)");
+      grande = [fmtInt(jogo.cobertos.size), "de " + fmtInt(jogo.universo.length) + " cidades cobertas, " + fmtPct(pct)];
       linhas.push("População coberta: <b>" + fmtPop(jogo.popCoberta) + "</b>");
     } else if (jogoModo === "dist" && jogo.cfg.metrica === "area") {
-      linhas.push("Área coberta: <b>" + fmtArea(jogo.areaCoberta) + "</b> de " +
-        fmtArea(jogo.uniArea) + " (<b>" + fmtPct(pct) + "</b>)");
+      grande = [fmtArea(jogo.areaCoberta), "de " + fmtArea(jogo.uniArea) + " cobertos, " + fmtPct(pct)];
       linhas.push("Cidades cobertas: <b>" + fmtInt(jogo.cobertos.size) + "</b>");
     } else if ((jogoModo === "dist" || jogoModo === "pop") && jogo.cfg.metrica === "pib") {
-      linhas.push("PIB coberto: <b>" + fmtPib(jogo.pibCoberto) + "</b> de " +
-        fmtPib(jogo.uniPib) + " (<b>" + fmtPct(pct) + "</b>)");
+      grande = [fmtPib(jogo.pibCoberto), "de " + fmtPib(jogo.uniPib) + " de PIB cobertos, " + fmtPct(pct)];
       linhas.push("Cidades cobertas: <b>" + fmtInt(jogo.cobertos.size) + "</b>");
     } else if (jogoModo === "dist" || jogoModo === "pop") {
-      linhas.push("População coberta: <b>" + fmtPop(jogo.popCoberta) + "</b> de " +
-        fmtPop(jogo.uniPop) + " (<b>" + fmtPct(pct) + "</b>)");
+      grande = [fmtPop(jogo.popCoberta), "de " + fmtPop(jogo.uniPop) + " de habitantes cobertos, " + fmtPct(pct)];
       linhas.push("Cidades cobertas: <b>" + fmtInt(jogo.cobertos.size) + "</b>");
     } else if (jogoModo === "faixas") {
-      linhas.push("Respostas certas: <b>" + jogo.achadosTotal + "</b> de " + jogo.alvosTotal +
-        " (<b>" + fmtPct(pct) + "</b>) · " + jogo.faixas.length +
-        (jogo.cfg.tipo === "grade" ? " células" : " faixas"));
+      grande = [fmtInt(jogo.achadosTotal), "de " + fmtInt(jogo.alvosTotal) + " respostas certas, em " +
+        jogo.faixas.length + (jogo.cfg.tipo === "grade" ? " células" : " faixas")];
     } else if (jogoModo === "ondestou") {
       linhas.push("Palpites: <b>" + jogo.palpites.length + "</b>" +
         (jogo.dicasDadas ? " · Dicas: <b>" + jogo.dicasDadas + "</b> (+1 palpite cada)" : ""));
@@ -1474,16 +1651,14 @@
       // a barra mostra a proximidade do melhor palpite, não uma % de acertos
       barra = jogo.melhorDist === Infinity ? 0 : Math.max(0, 1 - Math.min(jogo.melhorDist, 1500) / 1500);
     } else if (jogoModo === "clique") {
-      linhas.push("Rodada: <b>" + Math.min(jogo.resultados.length + 1, jogo.alvos.length) +
-        "</b> de " + jogo.alvos.length);
+      grande = ["Rodada " + Math.min(jogo.resultados.length + 1, jogo.alvos.length), "de " + jogo.alvos.length];
       if (jogo.resultados.length > 0) {
         linhas.push("Pontuação: <b>" + fmtPct(pct) + "</b> · erro médio <b>" +
           fmtInt(Math.round(jogo.erroMedioKm())) + " km</b>");
       }
       barra = jogo.alvos.length === 0 ? 0 : jogo.resultados.length / jogo.alvos.length;
     } else if (jogoModo === "maratona") {
-      linhas.push("Municípios: <b>" + fmtInt(jogo.achados.size) + "</b> de " +
-        fmtInt(jogo.alvosTotal) + " (<b>" + fmtPct(pct) + "</b>)");
+      grande = [fmtInt(jogo.achados.size), "de " + fmtInt(jogo.alvosTotal) + " municípios, " + fmtPct(pct)];
       linhas.push("População: <b>" + fmtPop(jogo.popAchada) + "</b> de " +
         fmtPop(jogo.uniPop) +
         " (<b>" + fmtPct(jogo.uniPop ? jogo.popAchada / jogo.uniPop : 0) + "</b>)");
@@ -1501,14 +1676,13 @@
       linhas.push("Nesta sessão: <b>+" + fmtInt(jogo.achadosSessao) + "</b>");
     } else if (jogoModo === "estudo") {
       // no estudo o "placar" é a carteira de identidade da região
-      linhas.push("Municípios: <b>" + fmtInt(jogo.universo.length) + "</b>");
+      grande = [fmtInt(jogo.universo.length), "municípios para estudar"];
       linhas.push("População: <b>" + fmtPop(jogo.uniPop) + " hab.</b> (Censo 2022)");
       linhas.push("PIB: <b>" + fmtPib(jogo.uniPib) + "</b> (2023)");
       linhas.push("Área: <b>" + fmtArea(jogo.uniArea) + "</b>");
     } else if (jogoModo === "caminho") {
-      linhas.push("Saltos: <b>" + jogo.saltos + "</b> · mínimo possível: <b>" +
-        jogo.minSaltos + "</b>" +
-        (jogo.dicasDadas ? " · dicas: <b>" + jogo.dicasDadas + "</b> (+1 salto cada)" : ""));
+      grande = [fmtInt(jogo.saltos), (jogo.saltos === 1 ? "salto" : "saltos") + ", o mínimo possível é " + jogo.minSaltos];
+      if (jogo.dicasDadas) linhas.push("Dicas: <b>" + jogo.dicasDadas + "</b> (+1 salto cada)");
       var restC = jogo.saltosRestantes();
       if (!jogo.venceu && restC !== null) {
         linhas.push("Do município atual ao destino: <b>" + restC +
@@ -1518,16 +1692,14 @@
       barra = jogo.venceu ? 1 :
         Math.max(0, 1 - (restC === null ? 1 : restC / jogo.minSaltos));
     } else if (jogoModo === "cerco") {
-      linhas.push("Vizinhos achados: <b>" + jogo.achadosTotal + "</b> de " +
-        jogo.alvosTotal + " (<b>" + fmtPct(pct) + "</b>)");
+      grande = [fmtInt(jogo.achadosTotal), "de " + jogo.alvosTotal + " vizinhos"];
     } else if (jogoModo === "mancha") {
-      linhas.push("Sua mancha: <b>" + fmtInt(jogo.mancha.size) + "</b> de " +
-        fmtInt(jogo.alvosTotal) + " municípios (<b>" + fmtPct(pct) + "</b>)");
+      grande = [fmtInt(jogo.mancha.size), (jogo.mancha.size === 1 ? "município" : "municípios") + " na mancha, de " +
+        fmtInt(jogo.alvosTotal)];
       linhas.push("População da mancha: <b>" + fmtPop(jogo.popMancha) + "</b>");
     } else if (jogoModo === "ponte") {
-      linhas.push("Municípios usados: <b>" + jogo.usados + "</b> · mínimo entre os extremos: <b>" +
-        jogo.minMeio + "</b>" +
-        (jogo.dicasDadas ? " · dicas: <b>" + jogo.dicasDadas + "</b> (+1 cada)" : ""));
+      grande = [fmtInt(jogo.usados), (jogo.usados === 1 ? "município usado" : "municípios usados") + ", o mínimo é " + jogo.minMeio];
+      if (jogo.dicasDadas) linhas.push("Dicas: <b>" + jogo.dicasDadas + "</b> (+1 município cada)");
       var restP = jogo.saltosRestantes();
       if (!jogo.venceu && restP !== null && restP > 1) {
         linhas.push("O marcado mais perto ainda está a <b>" + restP + " saltos</b> do outro extremo");
@@ -1536,35 +1708,82 @@
         Math.max(0, 1 - (restP === null ? 1 : restP / (jogo.minMeio + 1)));
     } else if (jogoModo === "maiormenor") {
       var feitas = jogo.resultados.length;
-      linhas.push("Rodada: <b>" + Math.min(feitas + 1, jogo.rodadas) + "</b> de " + jogo.rodadas);
+      grande = ["Rodada " + Math.min(feitas + 1, jogo.rodadas), "de " + jogo.rodadas];
       if (jogo.cfg.formato === "ordene") {
         if (feitas > 0) linhas.push("Pontuação: <b>" + fmtPct(jogo.somaScore / feitas) + "</b> das rodadas jogadas");
       } else {
         linhas.push("Acertos: <b>" + jogo.acertos + "</b>" +
-          (jogo.sequencia >= 2 ? " · 🔥 <b>" + jogo.sequencia + "</b> seguidos" : ""));
+          (jogo.sequencia >= 2 ? " · <b>" + jogo.sequencia + "</b> seguidos" : ""));
       }
       barra = jogo.rodadas === 0 ? 0 : feitas / jogo.rodadas;
     } else {
-      linhas.push("Cidades achadas: <b>" + jogo.achadosTotal + "</b> de " + jogo.alvosTotal +
-        " (<b>" + fmtPct(pct) + "</b>)");
+      grande = [fmtInt(jogo.achadosTotal), "de " + fmtInt(jogo.alvosTotal) + " cidades, " + fmtPct(pct)];
     }
     if ((jogoModo === "dist" || jogoModo === "pop" || jogoModo === "topn") && jogo.cfg.palpites) {
       linhas.push("Palpites restantes: <b>" + jogo.palpitesRestantes() + "</b> de " + jogo.cfg.palpites);
     }
     if (limiteSeg !== null) {
       var restante = Math.max(0, limiteSeg - tempoDecorrido());
-      linhas.push("⏱️ Tempo restante: <b>" + fmtTempo(restante) + "</b> de " + fmtTempo(limiteSeg));
+      linhas.push("Tempo restante: <b>" + fmtTempo(restante) + "</b> de " + fmtTempo(limiteSeg));
     } else if (jogoModo !== "estudo") { // estudar não tem relógio
       linhas.push((jogoModo === "maratona" ? "Tempo total: <b>" : "Tempo: <b>") +
         fmtTempo(tempoDecorrido()) + "</b>");
     }
-    $("placar-linhas").innerHTML = linhas.map(function (l) { return "<div>" + l + "</div>"; }).join("");
+    $("placar-grande").hidden = !grande;
+    if (grande) $("placar-grande").innerHTML = "<b>" + grande[0] + "</b> <span>" + grande[1] + "</span>";
+    // "Rótulo: valor" vira uma linha de tabela
+    $("placar-linhas").innerHTML = linhas.map(function (l) {
+      var i = l.indexOf(": <b>");
+      return i < 0 ? "<div>" + l + "</div>"
+        : "<div><span>" + l.slice(0, i) + "</span><span>" + l.slice(i + 2) + "</span></div>";
+    }).join("");
     $("barra-progresso").style.width = (barra * 100).toFixed(1) + "%";
   }
 
   function feedback(msg, classe) {
     $("feedback").textContent = msg;
     $("feedback").className = classe || "";
+  }
+
+  // Nome que não existe: se parece erro de grafia, oferece o nome certo num
+  // botão que já faz o palpite. Onde lembrar o nome é o próprio jogo, só
+  // vale uma letra errada e uma sugestão, para não virar dica.
+  var GRAFIA_TOLERANTE = { dist: 1, pop: 1, ondestou: 1, estudo: 1 };
+  function feedbackNaoEncontrado(r) {
+    if (r.ufErrada) {
+      feedback("Esse município existe, mas não nessa UF.", "erro");
+      return;
+    }
+    var tolerante = !!GRAFIA_TOLERANTE[jogoModo];
+    var sugestoes = DADOS.sugerir($("input-palpite").value, {
+      // no Cerco os vizinhos valem de qualquer UF
+      uf: jogoModo === "cerco" ? null : jogo.cfg.uf,
+      estrito: !tolerante,
+      limite: tolerante ? 3 : 1,
+    });
+    if (sugestoes.length === 0) {
+      feedback("Não encontrei nenhum município com esse nome.", "erro");
+      return;
+    }
+    feedback("Não encontrei esse nome. Você quis dizer ", "erro");
+    sugestoes.forEach(function (s, i) {
+      var nome = s.nome + (s.uf ? ", " + s.uf : "");
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "sugestao";
+      btn.textContent = nome;
+      // como no OK: não rouba o foco do campo (nem fecha o teclado)
+      btn.addEventListener("pointerdown", function (ev) { ev.preventDefault(); });
+      btn.addEventListener("click", function () {
+        if (!jogo || jogo.encerrado) return;
+        $("input-palpite").value = nome;
+        palpitar();
+        if (jogo && !jogo.encerrado) $("input-palpite").focus();
+      });
+      if (i > 0) $("feedback").appendChild(document.createTextNode(i === sugestoes.length - 1 ? " ou " : ", "));
+      $("feedback").appendChild(btn);
+    });
+    $("feedback").appendChild(document.createTextNode("?"));
   }
 
   // ---------------- palpites ----------------
@@ -1584,9 +1803,7 @@
     var res = DADOS.buscar(texto);
     if (res.status === "vazio") return;
     if (res.status === "nao_encontrado") {
-      feedback(res.ufErrada
-        ? "Esse município existe, mas não nessa UF."
-        : "Não encontrei nenhum município com esse nome.", "erro");
+      feedbackNaoEncontrado(res);
       return;
     }
     var muns = res.municipios;
@@ -1670,9 +1887,7 @@
     var r = jogo.palpitar(texto);
     if (r.tipo === "vazio") return;
     if (r.tipo === "nao_encontrado") {
-      feedback(r.ufErrada
-        ? "Esse município existe, mas não nessa UF."
-        : "Não encontrei nenhum município com esse nome.", "erro");
+      feedbackNaoEncontrado(r);
       return;
     }
     if (r.tipo === "fora_regiao") {
@@ -1767,12 +1982,16 @@
   }
 
   // ---------------- modo Onde estou? ----------------
-  var SETAS_RUMO = [
-    "⬆ norte", "↗ nordeste", "➡ leste", "↘ sudeste",
-    "⬇ sul", "↙ sudoeste", "⬅ oeste", "↖ noroeste",
+  var RUMOS = [
+    "ao norte", "a nordeste", "a leste", "a sudeste",
+    "ao sul", "a sudoeste", "a oeste", "a noroeste",
   ];
+  function nomeDoRumo(graus) {
+    return RUMOS[Math.round(graus / 45) % 8];
+  }
   function setaDoRumo(graus) {
-    return SETAS_RUMO[Math.round(graus / 45) % 8];
+    return "<svg class='seta-rumo' viewBox='0 0 24 24' aria-hidden='true' style='transform:rotate(" +
+      (Math.round(graus / 45) % 8) * 45 + "deg)'><path d='M12 21V4M5 11l7-7 7 7'/></svg>";
   }
 
   // O motor do Onde estou? recebe o texto digitado; para refazer um palpite
@@ -1791,9 +2010,7 @@
     var r = munRefeito ? palpitarOndePorMun(munRefeito) : jogo.palpitar(texto);
     if (r.tipo === "vazio") return;
     if (r.tipo === "nao_encontrado") {
-      feedback(r.ufErrada
-        ? "Esse município existe, mas não nessa UF."
-        : "Não encontrei nenhum município com esse nome.", "erro");
+      feedbackNaoEncontrado(r);
       return;
     }
     if (r.tipo === "fora_regiao") {
@@ -1826,7 +2043,7 @@
         y: proj.y(r.mun.lat).toFixed(1),
         "class": "rotulo-cidade centro-palpite",
       }, gMarcas).textContent = r.mun.nome;
-      item.innerHTML = "<b>" + jogo.palpites.length + ". " + nomeUF(r.mun) + "</b><br><small>🎯 é aqui!</small>";
+      item.innerHTML = "<b>" + jogo.palpites.length + ". " + nomeUF(r.mun) + "</b> <small>é aqui!</small>";
       $("lista-jogo").prepend(item);
       $("input-palpite").value = "";
       atualizarPlacar();
@@ -1842,11 +2059,13 @@
       y: proj.y(r.mun.lat).toFixed(1),
       "class": "rotulo-cidade",
     }, gMarcas).textContent = r.mun.nome;
-    var direcao = km + " " + setaDoRumo(r.rumo);
+    var direcao = km + " " + nomeDoRumo(r.rumo);
     item.innerHTML = "<b>" + jogo.palpites.length + ". " + nomeUF(r.mun) +
-      "</b><br><small>" + direcao + "</small>";
+      "</b> <small>" + setaDoRumo(r.rumo) + direcao + "</small>";
     $("lista-jogo").prepend(item);
-    feedback("📍 " + r.mun.nome + ": o secreto está a " + direcao + " daqui.", "ok");
+    $("feedback").className = "direcao";
+    $("feedback").innerHTML = "<span class='rosa'>" + setaDoRumo(r.rumo) + "</span><span><b>" + direcao +
+      "</b><small>a partir de " + nomeUF(r.mun) + "</small></span>";
     $("input-palpite").value = "";
     atualizarPlacar();
     atualizarMissao(); // a explicação inicial sai depois do primeiro palpite
@@ -1867,13 +2086,9 @@
       return;
     }
     if (r.tipo === "nao_encontrado") {
-      feedback(r.ufErrada
-        ? "Esse município existe, mas não nessa UF."
-        : jogo.cfg.prefixo
-        ? "Nenhum município da região começa com esse prefixo."
-        : jogo.cfg.palavra
-        ? "Nenhum município da região tem essa palavra no nome."
-        : "Não encontrei nenhum município com esse nome.", "erro");
+      if (jogo.cfg.prefixo && !r.ufErrada) feedback("Nenhum município da região começa com esse prefixo.", "erro");
+      else if (jogo.cfg.palavra && !r.ufErrada) feedback("Nenhum município da região tem essa palavra no nome.", "erro");
+      else feedbackNaoEncontrado(r);
       return;
     }
     if (r.tipo === "fora_regiao") {
@@ -1945,7 +2160,10 @@
     muns.forEach(function (m, i) {
       recentes.push(m.idx);
       pontos[m.idx].classList.add("recente");
-      if (formas[m.idx]) formas[m.idx].classList.add("recente");
+      if (formas[m.idx]) {
+        formas[m.idx].classList.add("recente");
+        gMalha.appendChild(formas[m.idx]); // por cima dos vizinhos
+      }
       // uma palavra pode acender dezenas de cidades: rótulo só nas maiores
       // (a lista vem em ordem de população), senão o mapa vira um borrão
       if (i >= 12) return;
@@ -2027,7 +2245,7 @@
       pintarPonto(m, "achada");
       atualizarContadorMaratona(m);
     });
-    feedback("🗂️ " + fmtInt(novos.length) + " município(s) que você citou em outra aba entraram aqui.", "ok");
+    feedback(fmtInt(novos.length) + " município(s) que você citou em outra aba entraram aqui.", "ok");
     atualizarTermosMaratona();
     atualizarPlacar();
     if (jogo.encerrado) fimSessaoMaratona(true);
@@ -2126,7 +2344,7 @@
   // contadores por porte (sempre) e os por UF (no Brasil inteiro). Cada UF
   // mostra também quantas das 10 maiores cidades já saíram (★), e clicar na
   // linha abre a posição da maior que falta — pista sem revelar o nome (para
-  // isso existe o botão 💡).
+  // isso existe o botão Dica).
   function contadorHtml(id, c) {
     return "<b id='" + id + "'" + (c.achados === c.total ? " class='completo'" : "") + ">" +
       c.achados + "/" + c.total + "</b>";
@@ -2174,8 +2392,8 @@
     var linhasPorte = portes.map(function (p, i) {
       if (p.total === 0) return "";
       maratonaContadores["porte" + i] = p;
-      return "<div class='linha-porte'><span>" + p.rotulo + "</span>" +
-        contadorHtml("mar-cont-porte" + i, p) + "</div>";
+      return "<div class='linha-porte com-barra' style='--parte:" + (p.achados / p.total).toFixed(3) + "'><span>" +
+        p.rotulo + "</span>" + contadorHtml("mar-cont-porte" + i, p) + "</div>";
     });
     // jogando uma UF só, a linha das 10 maiores do estado entra aqui em cima
     if (jogo.cfg.uf) {
@@ -2189,7 +2407,7 @@
     // e acima de tudo a emenda do topo: não só "15/15 acima de 1 mi", mas
     // até onde o ranking está inteiro ("você acertou as 37 maiores")
     linhasPorte.unshift("<div class='linha-porte linha-uf linha-topo'" +
-      " title='Clique: pista da maior que ainda falta'><span>🏅 Acertou</span>" +
+      " title='Clique: pista da maior que ainda falta'><span>Acertou</span>" +
       "<b id='mar-topo'" + (maratonaSeq >= jogo.alvosTotal ? " class='completo'" : "") + ">" +
       textoTopoSeguido() + "</b></div>");
     itemPorte.innerHTML = "<div class='titulo-faixa'><span>Progresso por porte</span></div>" +
@@ -2283,6 +2501,7 @@
     if (el) {
       el.textContent = c.achados + "/" + c.total;
       el.classList.toggle("completo", c.achados === c.total);
+      el.parentElement.style.setProperty("--parte", (c.achados / c.total).toFixed(3));
     }
   }
 
@@ -2338,18 +2557,18 @@
     $("btn-dica").hidden = true;
     $("fim-acoes").hidden = false;
     $("btn-jogar-novo").hidden = completou; // maratona completa não tem "de novo"
-    $("btn-jogar-novo").textContent = "▶ Continuar maratona";
+    $("btn-jogar-novo").textContent = "Continuar maratona";
     var el = $("fim-jogo");
     el.hidden = false;
     el.className = completou ? "recorde" : "";
     var conta = window.CONTA ? CONTA.estado() : { disponivel: false };
     var ondeSalvo = !conta.disponivel ? ""
-      : conta.ligado ? " ☁️ Enviando para a sua conta Google."
-      : " 💾 Só neste aparelho — <a href='#' id='link-conta-pausa'>entre com Google</a> para continuar em outro.";
+      : conta.ligado ? " Enviando para a sua conta Google."
+      : " Só neste aparelho — <a href='#' id='link-conta-pausa'>entre com Google</a> para continuar em outro.";
     el.innerHTML = completou
-      ? "🏆 <b>MARATONA COMPLETA!</b> Você citou todos os " + fmtInt(jogo.alvosTotal) +
+      ? "<b>MARATONA COMPLETA!</b> Você citou todos os " + fmtInt(jogo.alvosTotal) +
         " municípios da região em " + fmtTempo(tempoDecorrido()) + ". Lenda."
-      : "⏸ <b>Sessão pausada.</b> Progresso salvo: <b>" + fmtInt(jogo.achados.size) +
+      : "<b>Sessão pausada.</b> Progresso salvo: <b>" + fmtInt(jogo.achados.size) +
         "</b> de " + fmtInt(jogo.alvosTotal) + " (<b>" + fmtPct(jogo.pct()) + "</b>)" +
         " — <b>+" + fmtInt(jogo.achadosSessao) + "</b> nesta sessão." +
         (maratonaSeq > 0 ? " Ranking em dia até a <b>" + fmtInt(maratonaSeq) + "ª</b> maior." : "") +
@@ -2390,7 +2609,7 @@
           return "<a href='#' class='viz-estudo' data-idx='" + v.idx + "'>" + v.nome +
             (v.uf !== m.uf ? " (" + v.uf + ")" : "") + "</a>";
         }).join(", ") + ".");
-    return "📍 <b>" + nomeUF(m) + "</b>" + (m.capital ? " <small>· capital</small>" : "") +
+    return "<b>" + nomeUF(m) + "</b>" + (m.capital ? " <small>· capital</small>" : "") +
       "<div class='ficha-estudo'>" + linhas.map(function (l) {
         return "<div>" + l + "</div>";
       }).join("") + "</div>";
@@ -2410,9 +2629,7 @@
     var res = DADOS.buscar(texto);
     if (res.status === "vazio") return;
     if (res.status === "nao_encontrado") {
-      feedback(res.ufErrada
-        ? "Esse município existe, mas não nessa UF."
-        : "Não encontrei nenhum município com esse nome.", "erro");
+      feedbackNaoEncontrado(res);
       return;
     }
     var cand = res.municipios;
@@ -2520,34 +2737,33 @@
       // explica o modo até o primeiro palpite; depois o feedback e a lista
       // de palpites dizem tudo
       if (jogo.palpites.length > 0 || jogo.encerrado) { el.hidden = true; return; }
-      el.innerHTML = "🧭 Um município secreto de <b>" + NOME_POOL[jogo.cfg.minPop] +
+      el.innerHTML = "Um município secreto de <b>" + NOME_POOL[jogo.cfg.minPop] +
         "</b> está escondido" + (jogo.cfg.uf ? " em " + NOMES_UF[jogo.cfg.uf] : " no Brasil") +
         ". Chute <b>qualquer município</b>: cada palpite responde com a distância e a " +
-        "direção até ele. Travou? O botão 💡 revela pistas (cada uma custa +1 palpite).";
+        "direção até ele. Travou? O botão Dica revela pistas (cada uma custa +1 palpite).";
       el.hidden = false;
       return;
     }
     if (!MODOS_COM_VIZINHOS[jogoModo]) return;
     if (jogoModo === "caminho") {
-      el.innerHTML = "🚗 De <b>" + nomeUF(jogo.origem) + "</b> a <b>" + nomeUF(jogo.destino) +
-        "</b>, por divisas.<br>Você está em: <b>" + nomeUF(jogo.atual) + "</b>" +
-        (jogo.venceu ? " 🏁" : "");
+      el.innerHTML = "De <b>" + nomeUF(jogo.origem) + "</b> a <b>" + nomeUF(jogo.destino) +
+        "</b>, por divisas.<br>Você está em: <b>" + nomeUF(jogo.atual) + "</b>";
     } else if (jogoModo === "cerco") {
-      el.innerHTML = "⭕ Nomeie os <b>" + jogo.alvosTotal +
+      el.innerHTML = "Nomeie os <b>" + jogo.alvosTotal +
         "</b> municípios que fazem divisa com <b>" + nomeUF(jogo.alvo) + "</b>.";
     } else if (jogoModo === "mancha") {
       el.innerHTML = jogo.mancha.size === 0
-        ? "🌱 Comece nomeando <b>qualquer</b> município da região."
-        : "🟢 Sua mancha tem <b>" + fmtInt(jogo.mancha.size) +
+        ? "Comece nomeando <b>qualquer</b> município da região."
+        : "Sua mancha tem <b>" + fmtInt(jogo.mancha.size) +
           "</b> município" + (jogo.mancha.size === 1 ? "" : "s") +
           " — cresça pelas divisas.";
     } else if (jogoModo === "ponte") {
-      el.innerHTML = "🌉 Ligue <b>" + nomeUF(jogo.a) + "</b> a <b>" + nomeUF(jogo.b) +
+      el.innerHTML = "Ligue <b>" + nomeUF(jogo.a) + "</b> a <b>" + nomeUF(jogo.b) +
         "</b> — cada palpite precisa fazer divisa com algo já marcado.";
     } else if (jogoModo === "estudo") {
       el.innerHTML = estudoSel
         ? fichaEstudoHtml(estudoSel)
-        : "📖 Busque um município pelo nome, toque num ponto do mapa ou use o " +
+        : "Busque um município pelo nome, toque num ponto do mapa ou use o " +
           "ranking abaixo para abrir a ficha completa dele.";
     }
     el.hidden = false;
@@ -2557,9 +2773,7 @@
   function feedbackDivisas(r) {
     if (r.tipo === "vazio" || r.tipo === "encerrado") return true;
     if (r.tipo === "nao_encontrado") {
-      feedback(r.ufErrada
-        ? "Esse município existe, mas não nessa UF."
-        : "Não encontrei nenhum município com esse nome.", "erro");
+      feedbackNaoEncontrado(r);
       return true;
     }
     if (r.tipo === "fora_regiao") {
@@ -2601,11 +2815,11 @@
     var item = document.createElement("div");
     item.className = "item-jogada";
     item.innerHTML = "<b>" + jogo.saltos + ". " + nomeUF(r.mun) + "</b><br><small>" +
-      (r.venceu ? "🏁 chegou!" : "a " + rest + (rest === 1 ? " salto" : " saltos") + " do destino") +
+      (r.venceu ? "chegou!" : "a " + rest + (rest === 1 ? " salto" : " saltos") + " do destino") +
       "</small>";
     $("lista-jogo").prepend(item);
     feedback("✔ " + nomeUF(r.mun) + (r.repetido ? " (de novo)" : "") +
-      (r.venceu ? " — 🏁 você chegou!" : ""), "ok");
+      (r.venceu ? " — você chegou!" : ""), "ok");
     $("input-palpite").value = "";
     atualizarMissao();
     atualizarPlacar();
@@ -2673,7 +2887,7 @@
     r.revelados.forEach(function (par) { pintarPonto(par.mun, "achada"); });
     destacarRecentes(r.revelados.map(function (par) { return par.mun; }));
     feedback(r.semente
-      ? "🌱 Mancha começada em " + nomeUF(r.revelados[0].mun) +
+      ? "Mancha começada em " + nomeUF(r.revelados[0].mun) +
         " — agora só vale quem faz divisa com ela."
       : "✔ " + r.revelados.map(function (par) { return nomeUF(par.mun); }).join(" · ") +
         " — mancha com " + fmtInt(jogo.mancha.size) + " municípios.", "ok");
@@ -2712,7 +2926,7 @@
       });
     });
     feedback("✔ " + r.revelados.map(function (par) { return nomeUF(par.mun); }).join(" · ") +
-      (r.venceu ? " — 🌉 ligou!" : ""), "ok");
+      (r.venceu ? " — ligou!" : ""), "ok");
     $("input-palpite").value = "";
     atualizarPlacar();
     if (r.venceu) fimDeJogo(false);
@@ -2724,8 +2938,8 @@
     var alvo = jogo.alvoAtual();
     if (!alvo) return;
     $("alvo-clique").innerHTML = (TELA_DE_TOQUE
-      ? "👆 Toque no mapa onde fica:<br><b>"
-      : "🖱️ Clique no mapa onde fica:<br><b>") + nomeUF(alvo) +
+      ? "Toque no mapa onde fica:<br><b>"
+      : "Clique no mapa onde fica:<br><b>") + nomeUF(alvo) +
       "</b> <small>· " + fmtPop(alvo.pop) + " hab." +
       (alvo.capital ? " · capital" : "") + "</small>";
   }
@@ -2751,7 +2965,7 @@
     item.innerHTML = "<b>" + rodada + ". " + nomeUF(r.mun) + "</b><br><small>erro de " +
       fmtInt(Math.round(r.distKm)) + " km · " + fmtPct(r.score) + "</small>";
     $("lista-jogo").prepend(item);
-    feedback((r.score >= 0.995 ? "🎯 " : "") + r.mun.nome + ": erro de " +
+    feedback(r.mun.nome + ": erro de " +
       fmtInt(Math.round(r.distKm)) + " km — rodada vale " + fmtPct(r.score) + ".",
       r.score >= 0.6 ? "ok" : "erro");
     atualizarPlacar();
@@ -2852,7 +3066,7 @@
         nomeUF(p.m) + "</b><small>" + fmtMetrica(p.m, metrica) + (certo ? "" : " · você pôs em " + posJogador + "º") + "</small></div>";
     }).join("");
     var caixa = $("comparar");
-    caixa.innerHTML = "<div class='comparar-pergunta'>" + (r.perfeita ? "🎯 Ordem perfeita!" :
+    caixa.innerHTML = "<div class='comparar-pergunta'>" + (r.perfeita ? "Ordem perfeita!" :
       "Rodada vale <b>" + fmtPct(r.score) + "</b> (pares na ordem certa)") + "</div>" +
       "<div class='ordene-revelado'>" + linhas + "</div>" +
       "<div class='comparar-acoes'><button type='button' class='botao-pri' id='btn-comparar-proxima'>" +
@@ -2970,18 +3184,18 @@
       if (!refazendoDiario) CONHECIMENTO.dica(jogo.secreto);
       // a dica do estado também aproxima o mapa: a busca fica visual
       if (d.tipo === "uf" && d.municipios.length) enquadrarLista(d.municipios);
-      mostrarDica("💡 " + d.etapa + "/3", textoDicaOnde(d), true);
+      mostrarDica("Dica " + d.etapa + "/3", textoDicaOnde(d), true);
       salvarDiarioEmAndamento();
     } else if (jogoModo === "maratona") {
       var dm = jogo.dica();
       if (!dm) return;
       if (dm.inicial) {
-        mostrarDica("💡", (jogo.cfg.prefixo ? "O próximo prefixo tem 3 letras, começa" : "A próxima palavra começa") +
+        mostrarDica("Dica", (jogo.cfg.prefixo ? "O próximo prefixo tem 3 letras, começa" : "A próxima palavra começa") +
           " com <b>“" + dm.inicial + "”</b> e completa <b>" + fmtInt(dm.restantes) +
           (dm.restantes === 1 ? " cidade nova" : " cidades novas") + "</b>.");
       } else {
         CONHECIMENTO.dica(dm.mun);
-        mostrarDica("💡", "O maior que falta: começa com <b>«" + dm.mun.nome.charAt(0) +
+        mostrarDica("Dica", "O maior que falta: começa com <b>«" + dm.mun.nome.charAt(0) +
           "»</b>, fica em <b>" + dm.mun.uf + "</b> e tem <b>" + fmtPop(dm.mun.pop) + " hab.</b>");
       }
     } else if (jogoModo === "caminho" || jogoModo === "ponte" || jogoModo === "mancha") {
@@ -2995,7 +3209,7 @@
       var quem = jogoModo === "caminho" ? "O próximo passo de um caminho mínimo"
         : jogoModo === "ponte" ? "Um bom próximo elo"
         : "O maior vizinho da sua mancha";
-      mostrarDica("💡 (" + custo + ")", quem + ": começa com <b>«" +
+      mostrarDica("Dica (" + custo + ")", quem + ": começa com <b>«" +
         dv.mun.nome.charAt(0) + "»</b>, fica em <b>" + dv.mun.uf + "</b> e tem <b>" +
         fmtPop(dv.mun.pop) + " hab.</b>");
     } else {
@@ -3012,7 +3226,7 @@
       var medida = jogoModo === "topn" && jogo.cfg.metrica === "pib"
         ? "<b>" + fmtPib(df.mun.pib) + "</b> de PIB"
         : "<b>" + fmtPop(df.mun.pop) + " hab.</b>";
-      mostrarDica("💡 " + dicasUsadas + "/3", "O maior " +
+      mostrarDica("Dica " + dicasUsadas + "/3", "O maior " +
         (jogoModo === "cerco" ? "vizinho" : "alvo") + " que falta começa com <b>«" +
         df.mun.nome.charAt(0) + "»</b>, tem " + medida + " e " + onde + ".");
     }
@@ -3023,7 +3237,7 @@
 
   function tituloFim(motivo) {
     if (motivo === "tempo") return "⏰ Tempo esgotado";
-    if (motivo === "palpites") return "🎯 Acabaram os palpites";
+    if (motivo === "palpites") return "Acabaram os palpites";
     return "Fim de jogo";
   }
 
@@ -3087,7 +3301,7 @@
     svg.classList.remove("modo-clique"); // fim da partida: os pontos podem voltar
     $("fim-acoes").hidden = false;
     $("btn-jogar-novo").hidden = false;
-    $("btn-jogar-novo").textContent = "↺ Jogar de novo";
+    $("btn-jogar-novo").textContent = "Jogar de novo";
 
     var pct = jogo.pct();
     var placar;
@@ -3155,13 +3369,22 @@
       el.innerHTML = "<div class='resultado-topo'>" +
         (jogo.venceu ? "<span class='resultado-pct'>" + totalD + "</span>" : "") +
         "<span class='resultado-titulo'>" +
-        (jogo.venceu ? (totalD === 1 ? "palpite. Na mosca!" : "palpites até achar") : "🏳️ Não foi hoje") +
+        (jogo.venceu ? (totalD === 1 ? "palpite. Na mosca!" : "palpites até achar") : "Não foi hoje") +
         "</span></div>" +
         "<div class='diario-emojis'>" + emojisDiario(resD) + "</div>" +
-        "<div class='diario-seq'>" + (seq > 0 ? "🔥 <b>" + seq + (seq === 1 ? " dia seguido" : " dias seguidos") + "</b> · " : "") +
+        "<div class='diario-seq'>" + (seq > 0 ? "<b>" + seq + (seq === 1 ? " dia seguido" : " dias seguidos") + "</b> · " : "") +
         "próximo desafio em <span id='diario-relogio'>" + tempoAteAmanha() + "</span></div>" +
-        relatorioFinal(faltantes);
-      ultimoResultado = { texto: textoDiario(diarioAtual.n, resD, seq), url: null };
+        relatorioFinal(faltantes) + estatisticasDiario(dadosD, resD);
+      $("linha-palpite").hidden = true; // hoje não há mais palpites a dar
+      var secretoD = diarioAtual.secreto;
+      seguinteSugerido = {
+        rotulo: "Agora cite os vizinhos de " + secretoD.nome,
+        acao: function () {
+          SITE.rastrear("diario_seguinte", { modo: "cerco" });
+          iniciarPreset("cerco", { alvo: secretoD.nome + ", " + secretoD.uf });
+        },
+      };
+      ultimoResultado = { texto: textoDiario(diarioAtual.n, resD, seq), url: urlDiario() };
       clearInterval(relogioDiario);
       relogioDiario = setInterval(function () {
         var r = $("diario-relogio");
@@ -3169,7 +3392,7 @@
       }, 1000);
       $("btn-jogar-novo").hidden = true; // uma jogada por dia
       $("btn-compartilhar").hidden = false;
-      $("btn-compartilhar").textContent = "📣 Compartilhar";
+      $("btn-compartilhar").textContent = "Compartilhar";
     } else {
       var res = RECORDES.registrar(jogoChave, {
         pct: pct,
@@ -3183,9 +3406,9 @@
         "</span><span class='resultado-titulo'>" + tituloFim(motivo) + "</span></div>" +
         placar + " em " + fmtTempo(tempoSeg) + ".<br>" +
         (res.incomparavel
-          ? "📐 Seu recorde anterior era de uma versão antiga das regras ou dos dados — este resultado passa a valer como marca."
+          ? "Seu recorde anterior era de uma versão antiga das regras ou dos dados — este resultado passa a valer como marca."
           : res.melhor
-          ? "🎉 <b>Novo recorde pessoal nesta configuração!</b>"
+          ? "<b>Novo recorde pessoal nesta configuração!</b>"
           : "Seu recorde nesta configuração segue " + fmtPct(res.recorde.pct) +
             " (" + res.recorde.placar + ", " + fmtTempo(res.recorde.tempoSeg) + ").") +
         relatorioFinal(faltantes);
@@ -3198,7 +3421,7 @@
         url: urlDesafio(jogoChave, pct, sementePartida),
       };
       $("btn-compartilhar").hidden = false;
-      $("btn-compartilhar").textContent = "📣 Desafiar";
+      $("btn-compartilhar").textContent = "Desafiar";
       atualizarRecordeUI();
     }
     mostrarSeguinte();
@@ -3226,12 +3449,12 @@
       if (jogo.resultados.length === 0) return "";
       if (jogo.cfg.formato === "ordene") {
         var piorO = jogo.resultados.slice().sort(function (a, b) { return a.score - b.score; })[0];
-        if (piorO.perfeita) return "<div class='relatorio'>🏆 Todas as rodadas em ordem perfeita!</div>";
+        if (piorO.perfeita) return "<div class='relatorio'>Todas as rodadas em ordem perfeita!</div>";
         return "<div class='relatorio'>A rodada mais difícil (" + fmtPct(piorO.score) + " dos pares certos) — ordem certa: " +
           piorO.itens.map(function (p) { return nomeUF(p.m); }).join(" &lt; ") + ".</div>";
       }
       var erros = jogo.resultados.filter(function (r) { return !r.acertou; });
-      if (erros.length === 0) return "<div class='relatorio'>🏆 Nenhum erro — intuição afiada!</div>";
+      if (erros.length === 0) return "<div class='relatorio'>Nenhum erro — intuição afiada!</div>";
       // o erro mais "grosso": a maior razão entre os dois valores
       erros.sort(function (a, b) { return b.razao - a.razao; });
       itens = erros.slice(0, 3).map(function (r) {
@@ -3256,7 +3479,7 @@
       });
       var acertos = jogo.resultados.filter(function (r) { return r.score >= 0.995; }).length;
       return "<div class='relatorio'>" +
-        (acertos > 0 ? "🎯 Na mosca (até 15 km): <b>" + acertos + "</b>. " : "") +
+        (acertos > 0 ? "Na mosca (até 15 km): <b>" + acertos + "</b>. " : "") +
         "Piores erros: " + itens.join(" · ") + ".</div>";
     }
     if (jogoModo === "caminho") {
@@ -3266,7 +3489,7 @@
           jogo.minSaltos + " saltos).</div>";
       }
       return "<div class='relatorio'>" + (jogo.saltos + jogo.dicasDadas <= jogo.minSaltos
-        ? "🏆 Caminho perfeito — impossível fazer em menos saltos!"
+        ? "Caminho perfeito — impossível fazer em menos saltos!"
         : "O mínimo eram " + jogo.minSaltos + " saltos — o traçado pontilhado mostra um caminho ótimo.") +
         "</div>";
     }
@@ -3274,7 +3497,7 @@
       return "<div class='relatorio'>" + (!jogo.venceu
         ? "O traçado pontilhado mostra uma ligação mínima (" + jogo.minMeio + " municípios no meio)."
         : jogo.usados + jogo.dicasDadas <= jogo.minMeio
-        ? "🏆 Ponte perfeita — impossível ligar com menos municípios!"
+        ? "Ponte perfeita — impossível ligar com menos municípios!"
         : "Dava para ligar com " + jogo.minMeio + " municípios — o traçado pontilhado mostra como.") +
         "</div>";
     }
@@ -3524,7 +3747,7 @@
           " em " + fmtTempo(r.tempoSeg) +
           "<small>" + esc(r.rotulo || par.chave) + "</small>" +
           "<small>" + esc(data) + " · " + esc(r.jogos) + (r.jogos === 1 ? " jogo" : " jogos") +
-          (antigo ? " · <span class='recorde-antigo' title='Feito com outra versão das regras ou dos dados: o próximo resultado substitui esta marca'>📐 versão antiga</span>" : "") +
+          (antigo ? " · <span class='recorde-antigo' title='Feito com outra versão das regras ou dos dados: o próximo resultado substitui esta marca'>versão antiga</span>" : "") +
           "</small></div>";
         var btn = document.createElement("button");
         btn.className = "botao-sec";
@@ -3557,9 +3780,16 @@
   // configuração, então o link carrega a chave (e o recorde de quem enviou
   // como marca a bater).
   // ------------------------------------------------------------------
+  function baseDosLinks() {
+    return /^https?:/.test(location.protocol) ? location.href.split("#")[0] : SITE.dominio;
+  }
+  // o link do Desafio do dia abre o desafio da data em que for aberto; vai
+  // sem ?parâmetros, que são de como quem compartilha chegou aqui
+  function urlDiario() {
+    return baseDosLinks().split("?")[0].replace(/\/?$/, "/").replace(/\.html\/$/, ".html") + "#diario";
+  }
   function urlDesafio(chave, pct, semente) {
-    var base = /^https?:/.test(location.protocol) ? location.href.split("#")[0] : SITE.dominio;
-    var url = base + "#d=" + encodeURIComponent(chave);
+    var url = baseDosLinks() + "#d=" + encodeURIComponent(chave);
     if (typeof pct === "number") url += "&rec=" + (Math.round(pct * 1000) / 10);
     if (semente !== null && semente !== undefined) url += "&seed=" + semente;
     return url;
@@ -3581,7 +3811,7 @@
       semente = sementeDesafio.semente;
       var banner = $("desafio-banner");
       banner.hidden = false;
-      banner.innerHTML = "🎲 <b>Sorteio fixado no link:</b> quem abrir joga exatamente a mesma partida que você — " +
+      banner.innerHTML = "<b>Sorteio fixado no link:</b> quem abrir joga exatamente a mesma partida que você — " +
         "sua próxima partida neste modo usa esse sorteio.";
     }
     var url = urlDesafio(lido.chave, rec ? rec.pct : undefined, semente);
@@ -3589,7 +3819,7 @@
     var btn = $("btn-desafio");
     function avisar() {
       btn.textContent = "✔ Link copiado!";
-      setTimeout(function () { btn.textContent = "🔗 Desafiar"; }, 2500);
+      setTimeout(function () { btn.textContent = "Desafiar"; }, 2500);
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(url).then(avisar, function () { prompt("Copie o link do desafio:", url); });
@@ -3599,6 +3829,14 @@
   }
 
   function aplicarDesafioDaURL() {
+    if (location.hash === "#diario") {
+      // some da barra depois de usado: recarregar a página mais tarde (ou
+      // abrir o mesmo link de novo nesta aba) funciona como esperado
+      history.replaceState(null, "", location.pathname + location.search);
+      SITE.rastrear("diario_via_link", {});
+      iniciarDiario();
+      return;
+    }
     if (location.hash.indexOf("#d=") !== 0) return;
     var partes = location.hash.slice(3).split("&");
     var chave = decodeURIComponent(partes[0]);
@@ -3686,20 +3924,20 @@
     if (lido.erro) return;
     var banner = $("desafio-banner");
     banner.hidden = false;
-    banner.innerHTML = "🎯 <b>Desafio recebido:</b> " + lido.rotulo + ".<br>" +
+    banner.innerHTML = "<b>Desafio recebido:</b> " + lido.rotulo + ".<br>" +
       (recAlvo !== null && !isNaN(recAlvo)
         ? "Marca a bater: <b>" +
           recAlvo.toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "%</b> — "
         : "") +
       (sementeDesafio ? "o sorteio é o mesmo de quem enviou — " : "") +
-      "aperte ▶ Iniciar jogo e boa sorte!";
+      "aperte Iniciar jogo e boa sorte!";
   }
 
   // ------------------------------------------------------------------
   // Tooltip e zoom/pan
   // ------------------------------------------------------------------
   var tooltip = $("tooltip");
-  // O tooltip responde ao ponto da sede e, com ⬡ Formas ligado, ao polígono
+  // O tooltip responde ao ponto da sede e, com Formas ligado, ao polígono
   // inteiro do município. Só elementos marcados têm pointer-events no CSS,
   // então um alvo com data-idx aqui nunca entrega cidade não descoberta.
   svg.addEventListener("mousemove", function (ev) {
@@ -3934,7 +4172,7 @@
     faixas: { tipo: "cfg-faixas-tipo", largura: "cfg-faixas-largura", top: "cfg-faixas-topn", limite: "cfg-faixas-limite" },
     ondestou: { pool: "cfg-onde-pool" },
     clique: { pool: "cfg-clique-pool", rodadas: "cfg-clique-rodadas" },
-    cerco: { pool: "cfg-cerco-pool" },
+    cerco: { pool: "cfg-cerco-pool", alvo: "cfg-cerco-alvo" },
     ponte: { pool: "cfg-ponte-pool" },
     mancha: { limite: "cfg-mancha-limite", tempo: "cfg-mancha-tempo" },
     maiormenor: { formato: "cfg-mm-formato", metrica: "cfg-mm-metrica", rodadas: "cfg-mm-rodadas", pool: "cfg-mm-pool" },
@@ -3955,7 +4193,6 @@
 
   // ---------------- convites da tela inicial ----------------
   var LS_UF_CASA = "mapaquiz.uf";
-  var LS_CATALOGO = "mapaquiz.catalogo";
   var selUF = $("convite-uf");
   Object.keys(NOMES_UF).sort(function (a, b) {
     return NOMES_UF[a].localeCompare(NOMES_UF[b]);
@@ -3985,7 +4222,7 @@
     var pool = comPop(50000) >= 24 ? 50000 : comPop(20000) >= 24 ? 20000 : 0;
     SITE.rastrear("convite_estado", { uf: uf });
     iniciarPreset("maiormenor", { uf: uf, formato: "duelo", metrica: "pop", rodadas: 10, pool: pool }, {
-      rotulo: "▶ Agora cite as 10 maiores de " + uf,
+      rotulo: "Agora cite as 10 maiores de " + uf,
       acao: function () {
         iniciarPreset("topn", { uf: uf, n: 10, metrica: "pop", limite: "livre" });
       },
@@ -4024,29 +4261,10 @@
     $("cfg-maratona-variante").value = card.dataset.variante || "completa";
     iniciarPreset("maratona", { uf: reg === "BR" ? null : reg });
   });
-  // catálogo dobrável (aberto no desktop, fechado no celular — lembrado)
-  function setCatalogo(aberto) {
-    $("catalogo").hidden = !aberto;
-    $("btn-explorar").setAttribute("aria-expanded", aberto ? "true" : "false");
-    $("btn-explorar").classList.toggle("aberto", aberto);
-    try { localStorage.setItem(LS_CATALOGO, aberto ? "1" : "0"); } catch (e) {}
-  }
-  $("btn-explorar").addEventListener("click", function () {
-    var abrir = $("catalogo").hidden;
-    setCatalogo(abrir);
-    if (abrir) $("catalogo").scrollIntoView({ block: "start", behavior: "smooth" });
-  });
-  (function () {
-    var salvo = null;
-    try { salvo = localStorage.getItem(LS_CATALOGO); } catch (e) {}
-    var largo = !(window.matchMedia && matchMedia("(max-width: 900px)").matches);
-    setCatalogo(salvo === null ? largo : salvo === "1");
-  })();
-
   // ---------------- configuração dobrada ("Personalizar") ----------------
   function setPersonalizar(aberto) {
     $("config-avancado").hidden = !aberto;
-    $("btn-personalizar").textContent = aberto ? "⚙ Ocultar opções" : "⚙ Personalizar";
+    $("btn-personalizar").textContent = aberto ? "Ocultar opções" : "Personalizar";
     $("btn-personalizar").setAttribute("aria-expanded", aberto ? "true" : "false");
   }
   $("btn-personalizar").addEventListener("click", function () {
@@ -4068,18 +4286,18 @@
     $("rotulo-conta").textContent = s.ligado ? (s.pendente ? " Sincronizar" : " Conta") : " Entrar";
     var texto;
     if (!s.ligado) {
-      texto = "<b>☁️ Leve seu progresso para todos os seus aparelhos.</b><br>" +
+      texto = "<b>Leve seu progresso para todos os seus aparelhos.</b><br>" +
         "Entre com a conta Google: recordes, maratona, pontos cegos e Desafio do dia passam a ser " +
         "sincronizados. O arquivo fica na pasta de dados de aplicativo do <b>seu</b> Google Drive " +
         "(invisível para você e para outros apps) — nada passa por servidor do jogo." +
-        (s.avisoRevogar ? "<br>⚠️ Não deu para revogar o acesso do jogo automaticamente: remova-o em " +
+        (s.avisoRevogar ? "<br>Não deu para revogar o acesso do jogo automaticamente: remova-o em " +
           "<a href='https://myaccount.google.com/permissions' target='_blank' rel='noopener'>Apps com acesso à sua conta Google</a>." : "");
     } else {
       var quando = CONTA.tempoDesde(s.ultimaSync);
-      texto = "<b>☁️ Conectado" + (s.email ? " como " + RECORDES.escaparHtml(s.email) : "") + ".</b><br>" +
+      texto = "<b>Conectado" + (s.email ? " como " + RECORDES.escaparHtml(s.email) : "") + ".</b><br>" +
         (s.ocupado ? "Sincronizando…"
-          : s.erro ? "⚠️ " + RECORDES.escaparHtml(s.erro)
-          : s.pendente && !s.tokenValido ? "⚠️ Há mudanças para enviar — toque em Sincronizar agora (a sessão do Google venceu)."
+          : s.erro ? RECORDES.escaparHtml(s.erro)
+          : s.pendente && !s.tokenValido ? "Há mudanças para enviar — toque em Sincronizar agora (a sessão do Google venceu)."
           : s.pendente ? "Mudanças a enviar em instantes…"
           : quando ? "Sincronizado " + quando + "." : "Ainda não sincronizado.");
     }
@@ -4215,6 +4433,13 @@
 
   $("btn-formas").addEventListener("click", function () {
     setFormas(!formasLigadas);
+  });
+  $("btn-cor-estado").addEventListener("click", function () { setFormasCor("estado"); });
+  $("btn-cor-pop").addEventListener("click", function () { setFormasCor("pop"); });
+  // no celular as camadas ficam recolhidas atrás deste botão
+  $("btn-camadas").addEventListener("click", function () {
+    var aberto = $("botoes-mapa").classList.toggle("aberto");
+    this.setAttribute("aria-expanded", aberto ? "true" : "false");
   });
   $("btn-formas-hd").addEventListener("click", function () {
     setFormasHD(!formasHD);
@@ -4366,7 +4591,7 @@
       pintarPonto(m, "achada");
       atualizarContadorMaratona(m);
     });
-    feedback("☁️ " + fmtInt(novos.length) + " município(s) que você citou em outro aparelho entraram aqui.", "ok");
+    feedback(fmtInt(novos.length) + " município(s) que você citou em outro aparelho entraram aqui.", "ok");
     atualizarTermosMaratona();
     atualizarPlacar();
     if (jogo.encerrado) fimSessaoMaratona(true);
@@ -4392,7 +4617,7 @@
       var r = importarBackup(leitor.result);
       var nota = $("nota-import");
       nota.hidden = false;
-      nota.textContent = r.ok ? "✔ " + r.msg : "⚠️ " + r.msg;
+      nota.textContent = r.ok ? "✔ " + r.msg : r.msg;
       nota.style.color = r.ok ? "" : "var(--ruim)";
       abrirRecordes();
       atualizarRecordeUI();
@@ -4428,6 +4653,9 @@
   aplicarDesafioDaURL();
   // um link de desafio colado na aba já aberta também vale
   window.addEventListener("hashchange", aplicarDesafioDaURL);
+  var corSalva = null;
+  try { corSalva = localStorage.getItem(LS_FORMAS_COR); } catch (e) {}
+  setFormasCor(corSalva);
   try {
     if (localStorage.getItem(LS_SATELITE) === "1") setSatelite(true);
     // a qualidade antes de ligar as formas, para pedir a malha certa de cara

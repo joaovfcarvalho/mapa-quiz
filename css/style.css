@@ -1,770 +1,814 @@
+/* Mapa Quiz: o visual de atlas escolar. Mar azul-claro com linhas de
+   coordenadas, estados em quatro cores (js/atlas.js), caixas brancas de
+   canto reto com contorno de tinta. Sem sombra, sem degradê de enfeite. */
 * { box-sizing: border-box; }
 
 /* o atributo hidden vence qualquer display definido nas regras abaixo */
 [hidden] { display: none !important; }
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  /* chrome (painel, header, modal): tinta escura com acento âmbar */
-  --fundo: #0b141d;
-  --painel: #101c29;
-  --painel-2: #162534;
-  --painel-3: #1c2f42;
-  --borda: #24384c;
-  --borda-forte: #33506b;
-  --texto: #e8eff5;
-  --texto-suave: #93a7ba;
-  --ouro: #f5b942;
-  --ouro-claro: #ffd479;
-  --ok: #57d98a;       /* texto de sucesso sobre fundo escuro */
-  --ruim: #ff8a80;     /* texto de erro sobre fundo escuro */
-  --info: #6ab2ef;     /* texto informativo sobre fundo escuro */
+  --tinta: #2c2340;        /* texto, contornos, botão ligado */
+  --suave: #5f5673;        /* texto secundário (6,6:1 sobre o branco) */
+  --papel: #ffffff;
+  --papel-2: #f6f3f8;      /* linha apontada, caixa dentro de caixa */
+  --fio: #2c234033;        /* divisória fina */
+  --trilho: #e9e4ee;       /* fundo das barras de progresso */
+  --mar: #a9dcf0;
+  --mar-escuro: #17607f;   /* nomes do mar, links */
+  --destaque: #7b2d5b;     /* botão principal, barras, números */
+  --destaque-escuro: #5f2046;
+  --amarelo: #fbe38e;      /* dicas e avisos */
+  --amarelo-claro: #fdf3cd;
+  --ok: #2b702b;
+  --ok-claro: #e2f1d8;
+  --ruim: #b8102f;
+  --ruim-claro: #fbe4e9;
 
-  /* mapa (fundo claro de papel): os mesmos tons de sempre */
+  /* as quatro cores do mapa político e a quinta, só da legenda */
+  --rosa: #f6c9d3;
+  --verde: #bfe0a8;
+  --laranja: #f7b98a;
+  --lilas: #cfbfe6;
+
+  /* marcas sobre o mapa */
   --azul: #1d6fb8;
   --azul-escuro: #14528a;
-  --verde: #1a7f37;
-  --vermelho: #c62828;
+  --verde-mapa: #2b702b;
+  --vermelho: #d3123f;
+
+  --fonte: "Libre Franklin", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --margem: 26px;          /* da borda da janela às caixas, no computador */
 }
 
 html, body {
   margin: 0;
   height: 100%;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  color: var(--texto);
-  background: var(--fundo);
+  font-family: var(--fonte);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--tinta);
+  background: var(--mar);
+}
+body { display: flex; flex-direction: column; }
+body.com-satelite { background: #0a1a33; }
+button, input, select { font: inherit; color: inherit; }
+button { border-radius: 0; }
+a { color: var(--mar-escuro); }
+:focus-visible { outline: 3px solid var(--destaque); outline-offset: 2px; }
+
+/* a moldura da folha: margem branca e fio de tinta em volta de tudo */
+@media (min-width: 901px) {
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 10px;
+    z-index: 3;
+    border: 2px solid var(--tinta);
+    box-shadow: 0 0 0 12px var(--papel);
+    pointer-events: none;
+  }
 }
 
-body { display: flex; flex-direction: column; }
-
-/* ---------- header ---------- */
+/* ---------- topo ---------- */
 header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
-  padding: 10px 16px;
-  background: linear-gradient(180deg, #12212f, #0e1b28);
-  border-bottom: 1px solid var(--borda);
+  gap: 16px;
+  padding: var(--margem) var(--margem) 14px;
 }
-.marca {
+.marca { display: flex; text-decoration: none; color: var(--tinta); min-width: 0; }
+.marca-icone { display: none; } /* o título já é a marca; o ícone fica para a aba */
+.marca-texto { display: flex; flex-direction: column; min-width: 0; }
+.marca-texto b { font-size: 26px; font-weight: 700; line-height: 1.1; letter-spacing: -.02em; }
+.marca-texto small { margin-top: 4px; font-size: 14px; }
+.com-satelite .marca { color: #fff; }
+
+.header-acoes {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  text-decoration: none;
-  color: var(--texto);
-  min-width: 0;
-}
-.marca-icone {
-  font-size: 20px;
-  width: 38px;
-  height: 38px;
   flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  border-radius: 11px;
-  background: linear-gradient(135deg, rgba(245, 185, 66, .22), rgba(245, 185, 66, .06));
-  border: 1px solid rgba(245, 185, 66, .35);
+  background: var(--papel);
+  border: 2px solid var(--tinta);
 }
-.marca-texto { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
-.marca-texto b { font-size: 15.5px; font-weight: 700; letter-spacing: .01em; white-space: nowrap; }
-.marca-texto small { font-size: 11px; color: var(--texto-suave); white-space: nowrap; }
-header h1 { margin: 0; font-size: 16px; font-weight: 700; }
-.header-acoes { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
-.header-acoes .botao-sec { padding: 7px 12px; font-size: 12.5px; }
-.outros-modos { position: relative; }
-.outros-modos summary { cursor: pointer; list-style: none; }
-.outros-modos summary::-webkit-details-marker { display: none; }
-.outros-modos-links { position: absolute; right: 0; top: calc(100% + 8px); z-index: 100; width: 265px; padding: 6px; background: var(--painel-2); border: 1px solid var(--borda-forte); border-radius: 12px; box-shadow: 0 12px 32px #0006; }
-.outros-modos-links a { display: block; padding: 12px; border-radius: 8px; color: var(--texto); text-decoration: none; font-size: 13px; }
-.outros-modos-links a:hover, .outros-modos-links a:focus-visible { background: var(--painel-3); }
-.outros-modos-links a[aria-current="page"] { color: var(--ouro-claro); }
-.outros-modos-links small { display: block; margin-top: 5px; color: var(--texto-suave); font-size: 11px; }
-@media (max-width: 600px) { .outros-modos-links { right: auto; left: 0; max-width: calc(100vw - 32px); } }
-
-main {
-  flex: 1;
-  display: flex;
-  min-height: 0;
-}
-
-/* ---------- painel lateral ---------- */
-#painel {
-  width: 372px;
-  flex-shrink: 0;
-  background: var(--painel);
-  border-right: 1px solid var(--borda);
-  padding: 16px 14px;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  scrollbar-width: thin;
-  scrollbar-color: var(--borda-forte) transparent;
-}
-#painel::-webkit-scrollbar { width: 8px; }
-#painel::-webkit-scrollbar-thumb { background: var(--borda-forte); border-radius: 4px; }
-
-/* cada tela do painel entra com um leve fade */
-#tela-modos, #tela-config, #area-jogo {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  animation: tela-entra .18s ease-out;
-}
-@keyframes tela-entra {
-  from { opacity: 0; transform: translateY(5px); }
-  to { opacity: 1; transform: none; }
-}
-
-/* ---------- tela 1: escolha do modo ---------- */
-.tagline {
-  margin: 2px 2px 4px;
+.header-acoes .botao-sec {
+  padding: 10px 14px;
   font-size: 13.5px;
-  line-height: 1.5;
-  color: var(--texto-suave);
-}
-.grupo-modos { display: flex; flex-direction: column; gap: 8px; }
-.grupo-modos h2 {
-  margin: 6px 2px 0;
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .14em;
-  color: var(--texto-suave);
-}
-.carta-modo {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 11px 12px;
-  font: inherit;
-  text-align: left;
-  color: var(--texto);
-  background: var(--painel-2);
-  border: 1px solid var(--borda);
-  border-radius: 14px;
-  cursor: pointer;
-  transition: border-color .15s, background .15s, transform .15s;
-}
-.carta-modo:hover {
-  background: var(--painel-3);
-  border-color: var(--borda-forte);
-  transform: translateX(2px);
-}
-.carta-modo:hover .carta-seta { color: var(--ouro); transform: translateX(2px); }
-.carta-icone {
-  font-size: 21px;
-  width: 44px;
-  height: 44px;
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  border-radius: 12px;
-  background: linear-gradient(150deg, #24374b, #17293a);
-  border: 1px solid var(--borda);
-}
-.carta-texto { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.carta-texto b { font-size: 14px; font-weight: 650; }
-.carta-texto small { font-size: 12px; line-height: 1.35; color: var(--texto-suave); }
-.carta-seta {
-  margin-left: auto;
-  font-size: 20px;
-  color: var(--texto-suave);
-  transition: color .15s, transform .15s;
-}
-
-/* ---------- tela 2: configuração ---------- */
-.botao-voltar {
-  align-self: flex-start;
-  padding: 3px 2px;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 650;
-  color: var(--ouro);
+  font-weight: 500;
   background: none;
   border: none;
-  cursor: pointer;
-  border-radius: 6px;
 }
-.botao-voltar:hover { color: var(--ouro-claro); }
-
-.modo-cabecalho { display: flex; gap: 12px; align-items: flex-start; }
-.modo-cabecalho h2 { margin: 1px 0 4px; font-size: 17px; font-weight: 700; }
-#descricao-modo { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--texto-suave); }
-
-#config { display: flex; flex-direction: column; gap: 10px; }
-.config-modo { display: flex; flex-direction: column; gap: 10px; }
-#config label {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 12px;
-  font-weight: 650;
-  letter-spacing: .02em;
-  color: var(--texto-suave);
+.header-acoes .botao-sec:hover { background: var(--papel-2); }
+.rotulo-estreito { display: none; }
+.icone-topo {
+  display: none;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
-#config input, #config select {
-  padding: 9px 11px;
+.outros-modos { position: relative; }
+.outros-modos summary { cursor: pointer; list-style: none; height: 100%; }
+.outros-modos summary::-webkit-details-marker { display: none; }
+.outros-modos[open] summary { background: var(--tinta); color: #fff; }
+.outros-modos-links {
+  position: absolute;
+  right: -2px;
+  top: calc(100% + 8px);
+  z-index: 100;
+  width: 290px;
+  background: var(--papel);
+  border: 2px solid var(--tinta);
+}
+.outros-modos-links a {
+  display: block;
+  padding: 11px 14px;
   font-size: 14px;
-  font-family: inherit;
-  border: 1px solid var(--borda);
-  border-radius: 10px;
-  color: var(--texto);
-  background: #0d1824;
-  transition: border-color .12s;
+  font-weight: 600;
+  color: var(--tinta);
+  text-decoration: none;
 }
-#config input:hover, #config select:hover { border-color: var(--borda-forte); }
-#config input:focus, #config select:focus {
-  outline: none;
-  border-color: var(--ouro);
-  box-shadow: 0 0 0 3px rgba(245, 185, 66, .18);
-}
-#config input:disabled, #config select:disabled { opacity: .5; }
-#config label.check {
-  flex-direction: row;
-  align-items: center;
-  gap: 8px;
-  font-weight: 550;
-  color: var(--texto);
-  font-size: 12.5px;
-}
-#config label.check input { width: 16px; height: 16px; padding: 0; accent-color: var(--ouro); }
-.nota-config { margin: 0; font-size: 12.5px; color: var(--texto-suave); line-height: 1.5; }
+.outros-modos-links a + a { border-top: 1px solid var(--fio); }
+.outros-modos-links a:hover, .outros-modos-links a:focus-visible { background: var(--papel-2); }
+.outros-modos-links a[aria-current="page"] { color: var(--destaque); }
+.outros-modos-links small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--suave); }
 
-#recorde-atual {
-  font-size: 13px;
-  line-height: 1.5;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: rgba(245, 185, 66, .08);
-  border: 1px solid rgba(245, 185, 66, .3);
-}
-#recorde-atual b { color: var(--ouro-claro); }
-
-#desafio-banner {
-  font-size: 13px;
-  line-height: 1.5;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: rgba(106, 178, 239, .1);
-  border: 1px solid rgba(106, 178, 239, .35);
-}
-#desafio-banner b { color: var(--info); }
-
-#linha-iniciar { display: flex; gap: 8px; }
-#linha-iniciar .botao-pri { flex: 1; padding: 13px 16px; font-size: 15px; }
+main { flex: 1; display: flex; min-height: 0; }
 
 /* ---------- botões ---------- */
 .botao-pri, .botao-sec {
-  font-family: inherit;
-  padding: 10px 14px;
-  font-size: 14px;
-  font-weight: 700;
-  border-radius: 11px;
-  border: 1px solid transparent;
-  cursor: pointer;
-  transition: filter .12s, transform .12s, background .12s, border-color .12s;
-}
-.botao-pri {
-  background: linear-gradient(180deg, #ffce67, #f0a52c);
-  color: #2a1c02;
-  box-shadow: 0 2px 12px rgba(240, 165, 44, .25);
-}
-.botao-pri:hover { filter: brightness(1.06); transform: translateY(-1px); }
-.botao-pri:active { transform: none; }
-.botao-pri:disabled { filter: saturate(.4) brightness(.8); cursor: default; transform: none; }
-.botao-sec {
-  background: rgba(255, 255, 255, .04);
-  color: var(--texto);
-  border-color: var(--borda);
-  font-weight: 600;
-  text-decoration: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-}
-.botao-sec:hover { background: rgba(255, 255, 255, .08); border-color: var(--borda-forte); }
-.botao-sec.perigo:hover { border-color: rgba(255, 138, 128, .5); color: var(--ruim); }
-.botao-pri:focus-visible, .botao-sec:focus-visible, .carta-modo:focus-visible,
-.botao-voltar:focus-visible {
-  outline: 2px solid rgba(245, 185, 66, .8);
-  outline-offset: 2px;
-}
-
-/* ---------- tela 3: partida ---------- */
-#jogo-topo { display: flex; gap: 10px; align-items: flex-start; }
-#btn-config-jogo {
-  flex-shrink: 0;
-  width: 32px;
-  height: 32px;
-  font-size: 19px;
-  line-height: 1;
-  padding-bottom: 3px;
-  color: var(--texto-suave);
-  background: rgba(255, 255, 255, .04);
-  border: 1px solid var(--borda);
-  border-radius: 9px;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
   cursor: pointer;
 }
-#btn-config-jogo:hover { color: var(--ouro); border-color: var(--borda-forte); }
-#jogo-titulos { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-#jogo-titulos b { font-size: 15px; font-weight: 700; }
-#jogo-titulos small { font-size: 11.5px; line-height: 1.4; color: var(--texto-suave); }
-
-.barra {
-  height: 8px;
-  border-radius: 6px;
-  background: #1d2f42;
-  overflow: hidden;
+.botao-pri { background: var(--destaque); border: 1.5px solid var(--destaque); color: #fff; }
+.botao-pri:hover { background: var(--destaque-escuro); border-color: var(--destaque-escuro); }
+.botao-pri:disabled { opacity: .45; cursor: default; }
+.botao-sec { background: var(--papel); border: 1.5px solid var(--tinta); color: var(--tinta); }
+.botao-sec:hover { background: var(--papel-2); }
+.botao-sec:disabled { opacity: .5; cursor: default; }
+.botao-sec.perigo:hover { color: var(--ruim); border-color: var(--ruim); }
+.botao-voltar {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  padding: 2px 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--destaque);
+  background: none;
+  border: none;
+  cursor: pointer;
 }
-#barra-progresso {
-  height: 100%;
-  width: 0%;
-  border-radius: 6px;
-  background: linear-gradient(90deg, #2fbf71, #57d98a);
-  box-shadow: 0 0 10px rgba(87, 217, 138, .4);
-  transition: width .3s;
+.botao-voltar:hover { text-decoration: underline; }
+
+/* ---------- caixa lateral ---------- */
+#painel {
+  width: 340px;
+  flex-shrink: 0;
+  align-self: flex-start;
+  max-height: calc(100% - var(--margem));
+  margin: 0 0 var(--margem) var(--margem);
+  padding: 18px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: var(--papel);
+  border: 2px solid var(--tinta);
+  scrollbar-width: thin;
+  scrollbar-color: var(--tinta) transparent;
+}
+#tela-modos, #tela-config, #area-jogo, #secao-config, #secao-jogo { display: flex; flex-direction: column; gap: 14px; }
+.tagline { margin: 0; line-height: 1.5; }
+
+/* ---------- as três telas do jogo em volta do mapa (computador) ---------- */
+@media (min-width: 901px) {
+  body[data-tela] { overflow: hidden; }
+  body[data-tela] header { position: absolute; inset: 0 0 auto 0; z-index: 6; pointer-events: none; }
+  body[data-tela] header > * { pointer-events: auto; }
+  body[data-tela] .marca-texto b { font-size: 40px; letter-spacing: -.03em; line-height: 1; }
+  body[data-tela] .marca-texto small { max-width: 170px; text-wrap: balance; margin-top: 8px; font-size: 15px; line-height: 1.3; }
+  body[data-tela="jogo"] header { display: none; }
+  body[data-tela] main { position: relative; }
+  body[data-tela] #mapa-wrap { position: absolute; }
+  body[data-tela] #painel { position: absolute; z-index: 5; left: var(--margem); margin: 0; }
+
+  body[data-tela="modos"] #mapa-wrap { inset: 24px 290px 40px 150px; }
+  body[data-tela="config"] #mapa-wrap { inset: 80px var(--margem) var(--margem) 410px; }
+  body[data-tela="jogo"] #mapa-wrap { inset: var(--margem) var(--margem) var(--margem) 390px; padding-right: 184px; }
+
+  body[data-tela="config"] #painel { top: 122px; width: 370px; max-height: calc(100% - 122px - var(--margem)); }
+  body[data-tela="jogo"] #painel { top: var(--margem); width: 350px; max-height: calc(100% - 2 * var(--margem)); }
+
+  /* na tela inicial a "caixa" some e sobram as duas peças soltas no mar */
+  body[data-tela="modos"] #painel {
+    position: static;
+    width: auto;
+    padding: 0;
+    border: none;
+    background: none;
+    overflow: visible;
+  }
+  body[data-tela="modos"] #tela-modos { display: contents; }
+  body[data-tela="modos"] .card-diario {
+    position: absolute;
+    z-index: 5;
+    left: var(--margem);
+    bottom: var(--margem);
+    width: 320px;
+  }
+  body[data-tela="modos"] .legenda-jogos {
+    position: absolute;
+    z-index: 5;
+    right: var(--margem);
+    bottom: var(--margem);
+    width: 268px;
+    max-height: calc(100% - 108px - var(--margem));
+  }
+  body[data-tela="modos"] .rodape {
+    position: absolute;
+    z-index: 4;
+    right: var(--margem);
+    top: 78px;
+  }
+  body[data-tela="modos"] .anuncio { display: none; }
+  body[data-tela="modos"] #mapa { pointer-events: none; }
 }
 
-#placar-linhas { font-size: 13px; display: flex; flex-direction: column; gap: 3px; color: var(--texto-suave); }
-#placar-linhas b { font-variant-numeric: tabular-nums; color: var(--texto); }
-
-#linha-palpite { display: flex; gap: 7px; }
-#input-palpite {
-  flex: 1;
-  min-width: 0;
-  padding: 10px 12px;
-  font-size: 14.5px;
-  font-family: inherit;
-  color: var(--texto);
-  background: #0d1824;
-  border: 1px solid var(--borda);
-  border-radius: 11px;
-  transition: border-color .12s;
-}
-#input-palpite:focus {
-  outline: none;
-  border-color: var(--ouro);
-  box-shadow: 0 0 0 3px rgba(245, 185, 66, .18);
-}
-#input-palpite:disabled { opacity: .5; }
-/* contraste 5,4:1 sobre o fundo #0d1824 (WCAG AA pede 4,5:1) */
-#input-palpite::placeholder { color: #7a8fa3; }
-
-#feedback { font-size: 13px; line-height: 1.45; min-height: 17px; color: var(--texto-suave); }
-#feedback.ok { color: var(--ok); font-weight: 600; }
-#feedback.erro { color: var(--ruim); }
-
-/* pergunta do modo "Onde fica?" (clique no mapa) */
-#alvo-clique {
-  padding: 12px 14px;
-  border-radius: 12px;
-  font-size: 13.5px;
-  line-height: 1.5;
-  background: rgba(106, 178, 239, .1);
-  border: 1px solid rgba(106, 178, 239, .35);
-}
-#alvo-clique b { font-size: 17px; }
-#alvo-clique small { color: var(--texto-suave); }
-
-/* dicas pedidas: no Onde estou?/Desafio do dia todas ficam à vista (cada
-   uma complementa a anterior); nos outros modos só a última */
-#dica-atual {
+/* ---------- desafio do dia ---------- */
+.card-diario {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 9px 12px;
-  border-radius: 10px;
-  font-size: 12.5px;
-  line-height: 1.5;
-  background: rgba(245, 185, 66, .08);
-  border: 1px solid rgba(245, 185, 66, .3);
+  padding: 18px;
+  text-align: left;
+  background: var(--papel);
+  border: 2px solid var(--tinta);
+  cursor: pointer;
 }
-#dica-atual[hidden] { display: none; }
-#dica-atual b { color: var(--ouro-claro); }
+.card-diario-topo {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--destaque);
+}
+.card-diario > b { font-size: 25px; font-weight: 700; line-height: 1.15; letter-spacing: -.02em; }
+.card-diario > small { font-size: 14px; }
+.card-diario-status {
+  margin-top: 8px;
+  padding: 12px;
+  font-weight: 600;
+  text-align: center;
+  color: #fff;
+  background: var(--destaque);
+}
+.card-diario:hover .card-diario-status { background: var(--destaque-escuro); }
+.card-diario-status:empty { display: none; }
+.card-diario.jogado .card-diario-status { color: var(--tinta); background: var(--ok-claro); }
+
+/* ---------- legenda dos jogos ---------- */
+.legenda-jogos {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 16px;
+  background: var(--papel);
+  border: 2px solid var(--tinta);
+  scrollbar-width: thin;
+}
+.legenda-titulo { margin: 0 0 8px; font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
+.grupo-modos {
+  --cor: var(--papel);
+  position: relative;
+  padding: 5px 0 5px 28px;
+  border-top: 1px solid var(--fio);
+}
+/* a amostra de cor da legenda, da altura do grupo */
+.grupo-modos::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 16px;
+  background: var(--cor);
+  border: 1.5px solid var(--tinta);
+}
+.grupo-comece { --cor: var(--rosa); }
+.grupo-estudo { --cor: var(--amarelo); }
+.grupo-cobrir { --cor: var(--verde); }
+.grupo-memoria { --cor: var(--laranja); }
+.grupo-divisas { --cor: var(--lilas); }
+.grupo-caca { --cor: var(--papel); }
+.cor-grupo {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin-top: 4px;
+  background: var(--cor);
+  border: 1.5px solid var(--tinta);
+}
+.carta-modo {
+  display: block;
+  width: 100%;
+  padding: 3px 0;
+  text-align: left;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.carta-modo b { font-size: 14.5px; font-weight: 500; }
+.carta-modo:hover b { color: var(--destaque); text-decoration: underline; text-underline-offset: 3px; }
+@media (min-width: 901px) {
+  /* no computador o nome basta (a explicação está no title e na tela do
+     modo); o nome da família segue para os leitores de tela */
+  .carta-modo small, .convite-estado small { display: none; }
+  .grupo-modos h2 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+}
+.convite-maratona {
+  margin-bottom: 10px;
+  padding: 9px 11px;
+  text-align: left;
+  background: var(--amarelo);
+  border: 1.5px solid var(--tinta);
+  cursor: pointer;
+}
+.convite-maratona:hover { background: #f7d768; }
+.convite-maratona > span > b { display: block; font-size: 14.5px; }
+.convite-maratona small { font-size: 13px; }
+.convite-estado { padding-top: 10px; border-top: 1px solid var(--fio); }
+.convite-estado label { font-size: 14.5px; font-weight: 600; }
+.convite-linha { display: flex; gap: 6px; margin-top: 6px; }
+.convite-linha select { flex: 1; min-width: 0; }
+.convite-linha .botao-pri { background: var(--tinta); border-color: var(--tinta); }
+.convite-linha .botao-pri:hover { background: #45385f; }
+
+@media (min-width: 901px) and (max-height: 760px) {
+  .legenda-jogos { padding: 12px 16px; }
+  .carta-modo { padding: 1px 0; }
+  .convite-estado { padding-top: 6px; }
+}
+
+/* ---------- campos ---------- */
+#config input, #config select, .convite-linha select, .rotulo-rank select, #input-palpite, #bloco-ufs select {
+  min-height: 42px;
+  padding: 8px 11px;
+  font-size: 15px;
+  font-weight: 400;
+  background: var(--papel);
+  border: 1.5px solid var(--tinta);
+  border-radius: 0;
+}
+#config input:focus, #config select:focus, .convite-linha select:focus,
+.rotulo-rank select:focus, #input-palpite:focus, #bloco-ufs select:focus {
+  outline: 2px solid var(--destaque);
+  outline-offset: 0;
+}
+#config input:disabled, #config select:disabled, #input-palpite:disabled { opacity: .5; }
+#input-palpite::placeholder { color: #746c86; }
+
+/* ---------- tela de configuração ---------- */
+.modo-cabecalho { display: flex; gap: 12px; align-items: flex-start; }
+.modo-cabecalho h2 { margin: 0 0 6px; font-size: 23px; font-weight: 700; line-height: 1.15; letter-spacing: -.02em; }
+#descricao-modo { margin: 0; line-height: 1.5; }
+#config, .config-modo, #config-avancado { display: flex; flex-direction: column; gap: 12px; }
+#config label { display: flex; flex-direction: column; gap: 5px; font-size: 13.5px; font-weight: 600; }
+#config label.check { flex-direction: row; align-items: center; gap: 9px; font-size: 14px; font-weight: 400; }
+#config label.check input, .maratona-conectivos input {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  padding: 0;
+  accent-color: var(--destaque);
+}
+.nota-config { margin: 0; font-size: 13.5px; color: var(--suave); line-height: 1.5; }
+#recorde-atual { padding: 10px 0; border-top: 1px solid var(--fio); border-bottom: 1px solid var(--fio); line-height: 1.5; }
+#desafio-banner, #dica-atual, .detalhe-uf {
+  padding: 10px 12px;
+  line-height: 1.5;
+  background: var(--amarelo-claro);
+  border: 1.5px solid var(--tinta);
+}
+#linha-iniciar { display: flex; gap: 8px; }
+#linha-iniciar .botao-pri { flex: 1; min-height: 48px; font-size: 16px; }
+.linha-resumo { display: flex; align-items: center; gap: 10px; }
+.resumo-config { flex: 1; min-width: 0; font-size: 13.5px; color: var(--suave); }
+#btn-personalizar { flex-shrink: 0; padding: 8px 12px; font-size: 13.5px; }
+
+/* ---------- partida ---------- */
+#jogo-topo { display: flex; gap: 10px; align-items: flex-start; }
+#btn-config-jogo {
+  flex-shrink: 0;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  margin: -4px 0 0 -8px;
+  padding: 0 0 4px;
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--tinta);
+}
+#btn-config-jogo:hover { text-decoration: none; background: var(--papel-2); }
+#jogo-titulos { display: flex; flex-direction: column; min-width: 0; }
+#jogo-titulos b { font-size: 16px; font-weight: 600; }
+#jogo-titulos small { font-size: 13px; color: var(--suave); }
+
+#placar-grande > b { display: block; font-size: 46px; font-weight: 700; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+#placar-grande > span { display: block; margin-top: 5px; }
+
+.barra { height: 6px; background: var(--trilho); }
+#barra-progresso { height: 100%; width: 0%; background: var(--destaque); transition: width .3s; }
+
+#placar-linhas { display: flex; flex-direction: column; gap: 5px; padding-top: 12px; border-top: 1px solid var(--fio); }
+#placar-linhas > div { display: flex; justify-content: space-between; gap: 12px; }
+#placar-linhas > div > span:last-child { text-align: right; }
+#placar-linhas b { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+#linha-palpite { display: flex; gap: 6px; }
+#input-palpite { flex: 1; min-width: 0; }
+
+#feedback { min-height: 20px; }
+#feedback:empty { margin-top: -14px; min-height: 0; }
+#feedback.ok { font-weight: 600; }
+#feedback.erro { color: var(--ruim); }
+/* Onde estou?: a resposta do palpite é o maior texto da tela */
+#feedback.direcao { display: flex; align-items: center; gap: 12px; }
+#feedback.direcao b { display: block; font-size: 23px; font-weight: 700; line-height: 1.15; letter-spacing: -.02em; }
+#feedback.direcao small { font-size: 14px; }
+.rosa {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  color: var(--vermelho);
+  border: 2px solid var(--tinta);
+  border-radius: 50%;
+}
+.seta-rumo { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 3; }
+.item-jogada .seta-rumo { width: 14px; height: 14px; margin-right: 5px; vertical-align: -2px; }
+/* "Você quis dizer…?": o nome sugerido já é o palpite */
+#feedback .sugestao {
+  margin: 3px 0;
+  padding: 7px 11px;
+  font-weight: 600;
+  color: var(--tinta);
+  background: var(--papel);
+  border: 1.5px solid var(--tinta);
+  cursor: pointer;
+}
+@media (pointer: coarse) { #feedback .sugestao { min-height: 44px; } }
+
+/* pergunta da rodada: Onde fica?, Maior ou menor? e a ficha do estudo */
+#alvo-clique, #comparar { padding-top: 14px; border-top: 1px solid var(--fio); line-height: 1.5; }
+#alvo-clique b { font-size: 20px; line-height: 1.25; }
+#alvo-clique small { font-size: 13.5px; }
+
+/* dicas pedidas: no Onde estou?/Desafio do dia todas ficam à vista (cada
+   uma complementa a anterior); nos outros modos só a última */
+#dica-atual { display: flex; flex-direction: column; gap: 6px; }
 .dica-item { display: flex; gap: 8px; align-items: baseline; }
-.dica-item .dica-num { flex-shrink: 0; font-weight: 700; color: var(--ouro-claro); white-space: nowrap; }
+.dica-item .dica-num { flex-shrink: 0; font-weight: 700; white-space: nowrap; }
 .dica-item .mascara {
   font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  font-size: 13.5px;
   letter-spacing: .14em;
-  color: var(--ouro-claro);
   /* quebra só nos espaços: "B____" não pode virar "B___" + "_" */
   word-break: keep-all;
 }
 /* o botão de dica fica logo abaixo do campo de palpite, onde o jogador
    procura ajuda — o rótulo diz o que a próxima dica revela e o que custa */
-#btn-dica {
-  font-size: 12.5px;
-  padding: 8px 12px;
-  border-color: rgba(245, 185, 66, .4);
-  color: var(--ouro-claro);
-}
-#btn-dica:hover:not(:disabled) { background: rgba(245, 185, 66, .12); border-color: rgba(245, 185, 66, .6); }
-#btn-dica:disabled { opacity: .55; cursor: default; }
+#btn-dica { background: var(--amarelo); }
+#btn-dica:hover:not(:disabled) { background: #f7d768; }
+#btn-zerar-maratona { align-self: center; padding: 2px 4px; font-size: 13.5px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; background: none; border: none; }
+#linha-acoes { display: flex; gap: 8px; }
+#linha-acoes .botao-sec { flex: 1; }
 
-#linha-acoes { display: flex; gap: 7px; }
-#linha-acoes .botao-sec { flex: 1; font-size: 12.5px; padding: 9px 8px; }
+#fim-jogo { padding: 14px; line-height: 1.55; background: var(--ok-claro); border: 1.5px solid var(--tinta); }
+#fim-jogo.recorde { background: var(--amarelo); }
+#fim-jogo .relatorio { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--fio); }
+#fim-jogo a, #recorde-atual a { color: inherit; font-weight: 600; }
+#fim-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+#fim-acoes > * { flex: 1 1 auto; }
+.resultado-topo { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.resultado-pct { font-size: 42px; font-weight: 700; line-height: 1; letter-spacing: -.03em; }
+.resultado-titulo { font-size: 15px; font-weight: 600; }
+.seguinte { width: 100%; }
+.recorde-antigo { color: var(--destaque); }
 
-#fim-jogo {
-  padding: 12px 14px;
-  border-radius: 12px;
-  font-size: 13px;
-  line-height: 1.55;
-  background: rgba(87, 217, 138, .08);
-  border: 1px solid rgba(87, 217, 138, .3);
-}
-#fim-jogo b { color: var(--ok); }
-#fim-jogo.recorde {
-  background: rgba(245, 185, 66, .1);
-  border-color: rgba(245, 185, 66, .45);
-}
-#fim-jogo.recorde b { color: var(--ouro-claro); }
-#fim-jogo .relatorio {
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px dashed var(--borda-forte);
-  font-size: 12.5px;
-  color: var(--texto-suave);
-}
-#fim-jogo .relatorio b { color: var(--texto); }
+/* fim do desafio do dia */
+.diario-emojis { margin: 8px 0 2px; font-size: 18px; letter-spacing: 2px; word-break: break-all; }
+.diario-numeros { display: flex; gap: 8px; margin-top: 12px; }
+.diario-numeros div { flex: 1; }
+.diario-numeros b { display: block; font-size: 22px; line-height: 1.2; }
+.diario-numeros small { font-size: 13px; }
+.diario-faixas { margin-top: 12px; font-size: 13px; }
+.diario-faixas-titulo { margin-bottom: 4px; font-weight: 600; }
+.diario-faixa { display: flex; align-items: center; gap: 6px; line-height: 1.6; }
+.diario-faixa span { width: 42px; font-variant-numeric: tabular-nums; }
+.diario-faixa i { min-width: 3px; height: 10px; background: var(--tinta); opacity: .35; }
+.diario-faixa.hoje i { background: var(--destaque); opacity: 1; }
+#diario-relogio { font-variant-numeric: tabular-nums; }
 
-#fim-acoes { display: flex; gap: 8px; }
-#fim-acoes .botao-pri { flex: 1; }
-
-#lista-jogo { display: flex; flex-direction: column; gap: 7px; font-size: 13px; }
-.item-jogada {
-  padding: 7px 10px;
-  border: 1px solid var(--borda);
-  border-radius: 10px;
-  background: var(--painel-2);
-}
-.item-jogada b { color: var(--texto); }
-.item-jogada small { color: var(--texto-suave); }
-
-.item-faixa {
-  padding: 8px 10px;
-  border: 1px solid var(--borda);
-  border-radius: 10px;
-  background: var(--painel-2);
-}
-.item-faixa.completa { background: rgba(87, 217, 138, .07); border-color: rgba(87, 217, 138, .35); }
+/* ---------- listas da partida ---------- */
+#lista-jogo { display: flex; flex-direction: column; }
+.item-jogada { padding: 9px 0; border-top: 1px solid var(--fio); }
+.item-jogada b { font-weight: 600; }
+.item-jogada small { font-size: 13.5px; }
+.item-jogada:has(.seta-rumo) { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.item-jogada:has(.seta-rumo) small { text-align: right; }
+.item-faixa { padding: 12px 0; border-top: 1px solid var(--fio); }
+.titulo-faixa { display: flex; justify-content: space-between; margin-bottom: 6px; font-weight: 600; }
+.titulo-faixa span:nth-child(2) { font-weight: 400; }
 .item-faixa.completa .titulo-faixa { color: var(--ok); }
-.item-faixa .titulo-faixa {
-  display: flex;
-  justify-content: space-between;
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: .02em;
-  color: var(--texto-suave);
-  margin-bottom: 5px;
-}
 .chips { display: flex; flex-wrap: wrap; gap: 4px; }
-.chip {
-  padding: 2px 9px;
-  border-radius: 999px;
-  font-size: 12px;
-  background: #223448;
-  color: #7d93a8;
-  letter-spacing: 2px;
-}
-.chip.achado { background: rgba(87, 217, 138, .14); color: #8ce6ae; font-weight: 600; letter-spacing: 0; }
-.chip.faltante { background: rgba(255, 138, 128, .13); color: #ffa39b; font-weight: 600; letter-spacing: 0; }
+.chip { padding: 2px 8px; font-size: 13px; letter-spacing: 2px; color: var(--suave); background: var(--trilho); }
+.chip.achado { letter-spacing: 0; font-weight: 500; color: var(--tinta); background: var(--verde); }
+.chip.faltante { letter-spacing: 0; font-weight: 500; color: var(--ruim); background: var(--ruim-claro); }
 
-/* contadores por porte (faixa de população) no modo Top N */
-.portes {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  margin-bottom: 6px;
-  font-size: 12px;
-  color: var(--texto-suave);
-}
-.linha-porte { display: flex; justify-content: space-between; }
-.linha-porte b { font-variant-numeric: tabular-nums; color: var(--texto); }
+.portes { display: flex; flex-direction: column; gap: 5px; }
+.linha-porte { display: flex; justify-content: space-between; gap: 10px; }
+.linha-porte b { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
 .linha-porte b.completo { color: var(--ok); }
-
+/* barra fina de cada porte na maratona (--parte vem do JS) */
+.linha-porte.com-barra { padding-bottom: 7px; background: linear-gradient(var(--destaque), var(--destaque)) left bottom / calc(var(--parte, 0) * 100%) 4px no-repeat, linear-gradient(var(--trilho), var(--trilho)) left bottom / 100% 4px no-repeat; }
 /* na maratona do Brasil são 27 linhas (uma por UF): duas colunas */
-.portes-mar { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; }
-
-/* Dicas e ranking geral das variantes por palavra e por 3 letras. */
-.maratona-conectivos { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 12px; }
-.maratona-conectivos input { flex: 0 0 auto; width: 16px; height: 16px; accent-color: var(--ouro); }
+.portes-mar { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 18px; font-size: 13.5px; }
+.maratona-conectivos { display: flex; align-items: center; gap: 9px; cursor: pointer; }
 #maratona-termos .nota-config { margin: 8px 0; }
-#maratona-placar-titulo { color: var(--ouro-claro); margin-top: 8px; }
-#maratona-placar-linhas .linha-porte { gap: 10px; }
-#maratona-placar-linhas b { text-align: right; }
-
-/* maratona: a emenda a partir do topo do ranking ("acertou as 37 maiores") */
-.linha-topo b { color: var(--ouro-claro); font-weight: 700; }
-
-/* maratona: linha de UF clicável (abre a pista da maior cidade que falta) */
-.linha-uf { cursor: pointer; border-radius: 5px; }
-.linha-uf:hover { background: rgba(255, 255, 255, .06); }
+#maratona-placar-titulo { margin-top: 8px; }
+/* linhas de UF clicáveis (abrem a pista da maior cidade que falta) */
+.linha-uf, .linha-rank { cursor: pointer; }
+.linha-uf:hover, .linha-rank:hover { background-color: var(--papel-2); }
 /* ★ das 10 maiores: a margem automática empurra o contador para junto do
    total, deixando a sigla sozinha à esquerda */
-.top-uf { margin-left: auto; margin-right: 10px; color: #64798d; font-variant-numeric: tabular-nums; }
+.top-uf { margin-left: auto; color: var(--suave); font-variant-numeric: tabular-nums; }
 .top-uf.completo { color: var(--ok); font-weight: 600; }
-.detalhe-uf {
-  grid-column: 1 / -1; /* ocupa as duas colunas da grade de UFs */
-  font-size: 12px;
-  color: var(--texto-suave);
-  background: rgba(245, 185, 66, .08);
-  border: 1px solid rgba(245, 185, 66, .3);
-  border-radius: 7px;
-  padding: 4px 8px;
-  margin: 2px 0 4px;
-}
-.detalhe-uf b { color: var(--ouro-claro); }
+.detalhe-uf { grid-column: 1 / -1; padding: 6px 10px; }
 
 /* ---------- modo estudo ---------- */
-/* ficha do município (dentro da caixa #alvo-clique) */
-.ficha-estudo {
-  margin-top: 7px;
+.ficha-estudo { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; }
+#alvo-clique .ficha-estudo b { font-size: inherit; font-weight: 600; }
+.viz-estudo { color: var(--mar-escuro); }
+.rotulo-rank { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-weight: 600; }
+.rotulo-rank select { flex: 1; min-width: 0; }
+.linha-rank { padding: 2px 0; }
+#est-mais { width: 100%; margin-top: 6px; }
+
+/* ---------- Maior ou menor? ---------- */
+#comparar { display: flex; flex-direction: column; gap: 12px; }
+.comparar-pergunta { font-size: 17px; font-weight: 600; line-height: 1.35; }
+.comparar-cartas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.carta-comp {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--texto-suave);
+  min-height: 108px;
+  padding: 14px 12px;
+  text-align: left;
+  background: var(--amarelo);
+  border: 2px solid var(--tinta);
 }
-.ficha-estudo b { font-size: 12.5px; color: var(--texto); }
-.viz-estudo { color: var(--info); text-decoration: none; }
-.viz-estudo:hover { text-decoration: underline; }
-
-/* ranking da lista lateral */
-.rotulo-rank {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 7px;
-  font-size: 12px;
-  font-weight: 650;
-  color: var(--texto-suave);
-}
-.rotulo-rank select {
-  flex: 1;
-  padding: 6px 9px;
-  font-size: 13px;
-  font-family: inherit;
-  border: 1px solid var(--borda);
-  border-radius: 8px;
-  color: var(--texto);
-  background: #0d1824;
-}
-.rotulo-rank select:focus { outline: none; border-color: var(--ouro); }
-.linha-rank { cursor: pointer; border-radius: 5px; padding: 1px 3px; }
-.linha-rank:hover { background: rgba(255, 255, 255, .06); color: var(--texto); }
-#est-mais { width: 100%; margin-top: 4px; font-size: 12.5px; padding: 7px 8px; }
+button.carta-comp { cursor: pointer; }
+.carta-comp:nth-child(2) { background: var(--rosa); }
+.carta-comp b { font-size: 18px; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; }
+.carta-comp small { font-size: 13.5px; }
+button.carta-comp:hover { outline: 2px solid var(--tinta); }
+.carta-comp.revelada.maior { background: var(--verde); }
+.carta-comp.revelada.menor { background: var(--papel); }
+.carta-comp.revelada.escolhida.menor { background: var(--ruim-claro); border-color: var(--ruim); }
+.carta-comp .comp-valor { margin-top: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
+.comparar-nota { font-size: 13.5px; }
+.comparar-acoes { display: flex; gap: 8px; }
+.comparar-acoes .botao-pri { flex: 1; min-height: 46px; }
+/* ordene: lista de cinco, toque na ordem */
+.ordene-lista { display: flex; flex-direction: column; gap: 6px; }
+.ordene-item, .ordene-item:nth-child(2) { flex-direction: row; align-items: center; gap: 10px; min-height: 0; padding: 9px 10px; background: var(--papel); border-width: 1.5px; }
+.ordene-item b { font-size: 16px; }
+.ordene-item small { margin-left: auto; }
+.ordene-num { display: grid; place-items: center; flex-shrink: 0; width: 28px; height: 28px; font-weight: 700; border: 1.5px dashed var(--tinta); border-radius: 50%; }
+.ordene-item.escolhido { background: var(--amarelo); }
+.ordene-item.escolhido .ordene-num { color: #fff; background: var(--tinta); border-style: solid; }
+.ordene-revelado { display: flex; flex-direction: column; gap: 4px; }
+.ordene-rev { display: flex; align-items: baseline; gap: 8px; padding: 6px 8px; }
+.ordene-rev span { width: 26px; font-weight: 700; }
+.ordene-rev small { margin-left: auto; font-size: 13.5px; text-align: right; }
+.ordene-rev.certo { background: var(--ok-claro); }
+.ordene-rev.errado { background: var(--ruim-claro); }
 
 /* ---------- mapa ---------- */
 #mapa-wrap {
   flex: 1;
   position: relative;
   min-width: 0;
-  background: radial-gradient(120% 100% at 30% 20%, #d9e8f3, #bcd4e6);
   /* nada de selecionar texto ou abrir menu de contexto no meio de um arrasto */
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+  margin: 0 var(--margem) var(--margem) 14px;
 }
-/* o dedo no mapa é do jogo (arrastar/pinçar), nunca da rolagem da página */
-#mapa { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+body[data-tela] #mapa-wrap { margin: 0; }
+/* overflow visible: a terra e o mar seguem por baixo das caixas, até a
+   moldura. O dedo no mapa é do jogo (arrastar/pinçar), nunca da rolagem. */
+#mapa { width: 100%; height: 100%; display: block; overflow: visible; cursor: grab; touch-action: none; }
 #mapa.arrastando { cursor: grabbing; }
 
+/* camadas, zoom e legendas: caixas de lista, um fio entre as linhas */
 #botoes-mapa {
   position: absolute;
-  top: 10px;
-  right: 10px;
+  top: 0;
+  right: 0;
   z-index: 4;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 6px;
+  width: 172px;
+  background: var(--papel);
+  border: 2px solid var(--tinta);
 }
-#botoes-mapa button {
-  font-family: inherit;
-  padding: 6px 12px;
-  font-size: 12.5px;
-  font-weight: 650;
-  border: 1px solid rgba(20, 40, 60, .18);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, .88);
-  color: #22303c;
-  cursor: pointer;
-  box-shadow: 0 1px 6px rgba(20, 40, 60, .14);
-  transition: background .12s;
-}
-#botoes-mapa button:hover { background: #fff; }
-#botoes-mapa button.ativo { background: #14528a; border-color: #14528a; color: #fff; }
-/* opção subordinada (✦ Alta definição só aparece com ⬡ Formas ligado) */
-#botoes-mapa button.sub { font-size: 11.5px; padding: 4px 10px; font-weight: 600; }
-@media (pointer: coarse) {
-  /* alvos de toque de 44px (WCAG 2.5.5) nos controles sobre o mapa */
-  #botoes-mapa button, #botoes-mapa button.sub { min-height: 44px; }
-  #botoes-zoom button, #btn-config-jogo { min-width: 44px; min-height: 44px; }
-}
-
-#botoes-zoom {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  z-index: 4;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-#botoes-zoom button {
-  width: 34px;
-  height: 34px;
-  font-size: 18px;
-  line-height: 1;
-  font-weight: 650;
-  border: 1px solid rgba(20, 40, 60, .18);
-  border-radius: 9px;
-  background: rgba(255, 255, 255, .9);
-  color: #22303c;
-  cursor: pointer;
-  box-shadow: 0 1px 6px rgba(20, 40, 60, .14);
-}
-#botoes-zoom button:hover { background: #fff; }
-
-#legenda-pop, #legenda-dist {
-  position: absolute;
-  left: 10px;
-  bottom: 8px;
-  z-index: 4;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  color: #3d566d;
-  background: rgba(255, 255, 255, .78);
-  padding: 3px 8px;
-  border-radius: 6px;
-  pointer-events: none;
-}
-#legenda-pop .grad, #legenda-dist .grad {
-  width: 90px;
-  height: 8px;
-  border-radius: 4px;
-  /* mesmos tons de corPop() no js/app.js */
-  background: linear-gradient(90deg, rgb(245,208,76), rgb(238,108,47) 50%, rgb(122,16,32));
-}
-#legenda-dist .grad {
-  /* mesmos tons de corDist() no js/app.js */
-  background: linear-gradient(90deg, rgb(86,119,194), rgb(245,208,76) 55%, rgb(206,32,41));
-}
-
-#dica-zoom {
-  position: absolute;
-  right: 10px;
-  bottom: 8px;
-  font-size: 11.5px;
-  color: #3d566d;
-  background: rgba(255, 255, 255, .68);
-  padding: 2px 8px;
-  border-radius: 6px;
-  pointer-events: none;
-}
-
-/* últimos palpites da maratona: canto inferior direito, acima da dica de
-   navegação; o mais novo em cima */
-#recentes-maratona {
-  position: absolute;
-  right: 10px;
-  bottom: 30px;
-  z-index: 4;
-  min-width: 150px;
-  max-width: 230px;
-  font-size: 11.5px;
-  color: #22303c;
-  background: rgba(255, 255, 255, .84);
-  border-radius: 8px;
-  padding: 5px 8px 4px;
-  box-shadow: 0 1px 6px rgba(20, 40, 60, .14);
-}
-#recentes-maratona .titulo { font-weight: 700; font-size: 10.5px; color: #3d566d; text-transform: uppercase; letter-spacing: .03em; margin-bottom: 2px; }
-#recentes-maratona ol { list-style: none; margin: 0; padding: 0; }
-#recentes-maratona li { padding: 1.5px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* cada palpite é um botão (alcançável pelo teclado) com cara de item de lista */
-#recentes-maratona li button {
-  all: unset;
+#botoes-mapa button, .titulo-camadas {
   display: block;
   width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  cursor: pointer;
+  padding: 9px 13px;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: left;
+  background: none;
+  border: none;
 }
-#recentes-maratona li button:hover { color: var(--azul-escuro); }
-#recentes-maratona li button:focus-visible { outline: 2px solid var(--azul-escuro); outline-offset: 1px; border-radius: 3px; }
-#recentes-maratona li:first-child { font-weight: 700; color: #a30d54; }
-#recentes-maratona li.vazio { color: #7a8a99; font-style: italic; cursor: default; }
+#botoes-mapa button { font-weight: 500; border-top: 1px solid var(--fio); cursor: pointer; }
+#botoes-mapa button:hover { background: var(--papel-2); }
+#botoes-mapa button.ativo { color: #fff; font-weight: 600; background: var(--tinta); border-top-color: #ffffff4d; }
+#cores-formas { border-top: 1.5px solid var(--tinta); }
+#btn-camadas { display: none !important; }
+
+#botoes-zoom { position: absolute; left: 0; bottom: 0; z-index: 4; display: flex; background: var(--papel); border: 2px solid var(--tinta); }
+#botoes-zoom button { width: 38px; height: 38px; font-size: 19px; font-weight: 500; line-height: 1; background: none; border: none; cursor: pointer; }
+#botoes-zoom button + button { border-left: 1px solid var(--fio); }
+#botoes-zoom button:hover { background: var(--papel-2); }
+@media (pointer: coarse) {
+  /* alvos de toque de 44px (WCAG 2.5.5) nos controles sobre o mapa */
+  #botoes-mapa button { min-height: 44px; }
+  #botoes-zoom button, #btn-config-jogo { min-width: 44px; min-height: 44px; }
+}
+body[data-tela="modos"] #botoes-mapa, body[data-tela="modos"] #botoes-zoom, body[data-tela="modos"] #dica-zoom,
+body[data-tela="config"] #botoes-mapa, body[data-tela="config"] #botoes-zoom, body[data-tela="config"] #dica-zoom { display: none; }
+
+#legendas { position: absolute; right: 0; bottom: 0; z-index: 4; width: 172px; pointer-events: none; }
+.legenda { padding: 10px 13px 9px; font-size: 13px; background: var(--papel); border: 2px solid var(--tinta); }
+.legenda > b { font-weight: 600; }
+.legenda .grad, .legenda .tons { height: 14px; margin: 7px 0 5px; }
+.legenda .tons { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 9px; row-gap: 3px; height: auto; }
+.legenda .pontas { display: flex; justify-content: space-between; }
+/* mesmos tons de corPop() e corDist() no js/app.js */
+#legenda-pop .grad { background: linear-gradient(90deg, rgb(245,208,76), rgb(238,108,47) 50%, rgb(122,16,32)); }
+#legenda-dist .grad { background: linear-gradient(90deg, rgb(86,119,194), rgb(245,208,76) 55%, rgb(206,32,41)); }
+
+#dica-zoom { position: absolute; left: 132px; bottom: 10px; font-size: 13px; color: var(--mar-escuro); pointer-events: none; }
+.com-satelite #dica-zoom, .com-satelite #graus { color: #cfe6f5; }
+body[data-tela] #mapa:not(.longe) ~ #dica-zoom { display: none; } /* sobre a terra não se lê */
+@media (max-width: 1240px) { #dica-zoom { display: none; } }
+
+/* longitudes na borda de baixo da tela inicial */
+#graus { display: none; }
+body[data-tela="modos"] #graus { display: block; position: absolute; left: 0; right: 0; bottom: -22px; height: 18px; font-size: 13px; color: var(--mar-escuro); pointer-events: none; }
+#graus span { position: absolute; transform: translateX(-50%); }
+
+/* últimos palpites da maratona, acima da legenda; o mais novo em cima */
+#recentes-maratona {
+  position: absolute;
+  right: 0;
+  bottom: 122px;
+  z-index: 4;
+  width: 172px;
+  padding: 9px 13px;
+  font-size: 13px;
+  background: var(--papel);
+  border: 2px solid var(--tinta);
+}
+#recentes-maratona .titulo { margin-bottom: 3px; font-weight: 600; }
+#recentes-maratona ol { list-style: none; margin: 0; padding: 0; }
+#recentes-maratona li { padding: 2px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* cada palpite é um botão (alcançável pelo teclado) com cara de item de lista */
+#recentes-maratona li button { all: unset; display: block; width: 100%; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+#recentes-maratona li button:hover { color: var(--destaque); text-decoration: underline; }
+#recentes-maratona li button:focus-visible { outline: 2px solid var(--destaque); outline-offset: -2px; }
+#recentes-maratona li:first-child:not(.vazio) { font-weight: 600; }
+#recentes-maratona li.vazio { color: var(--suave); }
+@media (min-width: 901px) and (max-height: 800px) { #recentes-maratona li:nth-child(n+4) { display: none; } }
+@media (min-width: 901px) and (max-height: 640px) { #recentes-maratona { display: none; } }
 
 #tooltip {
   position: absolute;
-  pointer-events: none;
-  background: rgba(13, 24, 36, .94);
+  z-index: 7;
+  padding: 6px 10px;
+  font-size: 13.5px;
   color: #fff;
-  font-size: 12.5px;
-  padding: 5px 9px;
-  border-radius: 7px;
+  background: var(--tinta);
   white-space: nowrap;
-  z-index: 5;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, .3);
+  pointer-events: none;
 }
 
+/* ---------- desenho do mapa ---------- */
 /* --zoom (definido pelo JS) = fração do mapa visível; multiplicar tamanhos
    por ele mantém traços, pontos e letras com o mesmo tamanho na tela em
-   qualquer nível de zoom. */
-.estado { fill: #f3ede2; stroke: #b8ab93; stroke-width: .7; vector-effect: non-scaling-stroke; }
+   qualquer nível de zoom. --marca e --letra são o mesmo fator, ampliado em
+   tela pequena para os pontos da partida e os nomes (ajustarMarcas). */
+.mar { pointer-events: none; }
+.coordenada { fill: none; stroke: #4a9dbd70; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.coordenada.fina { display: none; }
+#mapa.perto .coordenada.fina { display: inline; }
+.halo { fill: none; stroke: #ffffff80; stroke-width: 7; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.halo.largo { stroke: #ffffff59; stroke-width: 16; }
+#mapa:not(.longe) .halo { display: none; }
+.nome-mar { font-family: "Libre Caslon Text", Georgia, serif; font-style: italic; font-size: 21px; letter-spacing: .12em; text-anchor: middle; fill: var(--mar-escuro); }
+.nome-mar.pacifico { display: none; } /* só cabe na tela inicial do computador */
+.nomes-uf { display: none; font-size: calc(11px * var(--letra, 1)); font-weight: 500; text-anchor: middle; fill: var(--tinta); pointer-events: none; }
+body[data-tela="modos"] .nomes-uf, body[data-tela="modos"] .nome-mar.pacifico { display: inline; }
+body[data-tela="modos"] .cidade { opacity: .16; }
 
-.cidade { fill: #c2b7a4; opacity: .5; pointer-events: none; r: calc(1.2px * var(--zoom, 1)); }
+.estado { stroke: var(--tinta); stroke-width: 1; stroke-linejoin: round; vector-effect: non-scaling-stroke; fill: var(--papel); }
+.uf-cor-0 { fill: var(--rosa); }
+.uf-cor-1 { fill: var(--amarelo); }
+.uf-cor-2 { fill: var(--verde); }
+.uf-cor-3 { fill: var(--laranja); }
+/* na partida o fundo clareia: a cor forte é a do que você acertou */
+body[data-tela="jogo"] .uf-cor-0 { fill: #fbe4e9; }
+body[data-tela="jogo"] .uf-cor-1 { fill: #fdf3cd; }
+body[data-tela="jogo"] .uf-cor-2 { fill: #e2f1d8; }
+body[data-tela="jogo"] .uf-cor-3 { fill: #fce0cc; }
+body[data-tela="jogo"] #mapa.com-formas.cor-pop .estado { fill: var(--papel); }
+
+.cidade { fill: var(--tinta); opacity: .3; pointer-events: none; r: calc(1px * var(--zoom, 1)); }
 .cidade.fora { display: none; } /* município fora da região do jogo */
 /* pontos descobertos: a cor de preenchimento vem inline do JS (população);
-   o contorno fino dá contraste sobre qualquer fundo */
-.cidade.coberta { fill: var(--verde); opacity: .95; pointer-events: auto; r: calc(1.6px * var(--zoom, 1)); }
-.cidade.centro-palpite { fill: var(--azul-escuro); opacity: 1; pointer-events: auto; r: calc(2.4px * var(--zoom, 1)); }
-.cidade.achada { fill: var(--verde); opacity: 1; pointer-events: auto; r: calc(2.4px * var(--zoom, 1)); }
+   o contorno de tinta dá contraste sobre qualquer fundo */
+.cidade.coberta { fill: var(--verde-mapa); opacity: 1; pointer-events: auto; r: calc(1.6px * var(--zoom, 1)); }
+.cidade.centro-palpite { fill: var(--azul-escuro); opacity: 1; pointer-events: auto; r: calc(3.2px * var(--marca, var(--zoom, 1))); }
+.cidade.achada { fill: var(--verde-mapa); opacity: 1; pointer-events: auto; r: calc(2.6px * var(--marca, var(--zoom, 1))); }
 /* faltante não depende só da cor (vermelho × verde some para quem tem
    daltonismo): é um anel vazado, enquanto o acerto é um ponto cheio */
 .cidade.faltante {
   fill: #fff;
   stroke: var(--vermelho);
-  stroke-width: calc(1.3px * var(--zoom, 1));
+  stroke-width: calc(1.4px * var(--marca, var(--zoom, 1)));
   opacity: 1;
   pointer-events: auto;
-  r: calc(2.6px * var(--zoom, 1));
+  r: calc(2.8px * var(--marca, var(--zoom, 1)));
 }
-.cidade.coberta, .cidade.centro-palpite, .cidade.achada {
-  stroke: rgba(0, 0, 0, .35);
-  stroke-width: calc(.4px * var(--zoom, 1));
-}
+.cidade.coberta, .cidade.achada { stroke: var(--tinta); stroke-width: calc(.5px * var(--zoom, 1)); }
+.cidade.centro-palpite { stroke: var(--tinta); stroke-width: calc(1.2px * var(--marca, var(--zoom, 1))); }
 
-/* modo "pontos ocultos": some com o que ainda não foi descoberto */
-#mapa.sem-pontos .cidade:not(.coberta):not(.centro-palpite):not(.achada):not(.faltante) {
-  opacity: 0;
+/* camada Pontos desligada: some com o que ainda não foi descoberto */
+#mapa.sem-pontos .cidade:not(.coberta):not(.centro-palpite):not(.achada):not(.faltante) { opacity: 0; }
+/* com as Formas o território já diz tudo: a sede vira um pontinho de tinta
+   (que também some sem a camada Pontos); município sem forma na malha
+   continua como ponto colorido */
+#mapa.com-formas .cidade.achada:not([data-sem-forma]), #mapa.com-formas .cidade.coberta:not([data-sem-forma]) {
+  fill: var(--tinta) !important;
+  stroke: none;
+  opacity: .3;
+  r: calc(.8px * var(--zoom, 1));
 }
+#mapa.com-formas .cidade { opacity: .18; }
+#mapa.com-formas .cidade.centro-palpite, #mapa.com-formas .cidade.faltante, #mapa.com-formas .cidade[data-sem-forma] { opacity: 1; }
+#mapa.com-formas.sem-pontos .cidade.achada:not([data-sem-forma]), #mapa.com-formas.sem-pontos .cidade.coberta:not([data-sem-forma]) { opacity: 0; }
 
 /* partida de "Onde fica?": nenhum ponto pode entregar onde ficam as cidades */
 #mapa.modo-clique .cidade:not(.achada):not(.faltante) { opacity: 0; }
+#mapa.modo-clique .contorno { display: none; }
 
-/* forma dos municípios (botão ⬡ Formas): o polígono do território acompanha
-   o ponto — mesmas classes de marcação e mesma cor inline (vinda do JS);
-   translúcido para faixas e círculos por baixo continuarem legíveis */
-.municipio { display: none; pointer-events: none; fill-opacity: .4; stroke: rgba(0, 0, 0, .3); stroke-width: .5; vector-effect: non-scaling-stroke; }
+/* forma dos municípios (camada Formas): o território em cor cheia, com a
+   cor inline vinda do JS (corDaForma) */
+.contorno { fill: none; stroke: var(--tinta); stroke-opacity: .2; stroke-width: .6; vector-effect: non-scaling-stroke; pointer-events: none; }
+/* no mapa inteiro as linhas se encostam: mais leves, para não sujar a cor */
+#mapa.longe .contorno { stroke-opacity: .13; }
+.contorno.fora { display: none; }
+.municipio { display: none; pointer-events: none; stroke: #fff; stroke-width: .6; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 /* município marcado responde ao mouse no território inteiro: o tooltip não
    exige acertar o pontinho da sede */
 .municipio.coberta, .municipio.centro-palpite, .municipio.achada, .municipio.faltante { display: inline; pointer-events: auto; }
 .municipio.fora { display: none; } /* município fora da região do jogo */
-.municipio.coberta, .municipio.achada { fill: var(--verde); }
-.municipio.centro-palpite { fill: var(--azul-escuro); }
+.municipio.coberta, .municipio.achada { fill: var(--verde-mapa); }
+.municipio.centro-palpite { fill: var(--azul-escuro); stroke: var(--tinta); stroke-width: 2; }
 /* território que faltou: contorno tracejado, além da cor */
-.municipio.faltante { fill: var(--vermelho); stroke: var(--vermelho); stroke-width: 1.2; stroke-dasharray: 3 2; }
+.municipio.faltante { fill: var(--vermelho); fill-opacity: .25; stroke: var(--vermelho); stroke-width: 1.4; stroke-dasharray: 3 2; }
+/* a divisa dos estados volta por cima dos municípios pintados */
+.divisa { fill: none; stroke: var(--tinta); stroke-width: 1; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; display: none; }
+#mapa.com-formas .divisa { display: inline; }
 
 /* sobre uma cidade marcada o cursor vira seta: mira mais fina que a mãozinha
    de arrastar para ler o tooltip (a mãozinha volta durante o arrasto) */
@@ -772,622 +816,322 @@ main {
 .municipio.coberta, .municipio.centro-palpite, .municipio.achada, .municipio.faltante { cursor: default; }
 #mapa.arrastando .cidade, #mapa.arrastando .municipio { cursor: grabbing; }
 
-/* último acerto da maratona: rosa vivo com anel pulsante — nenhuma outra
-   marcação do mapa usa esse tom, então a cidade recém-digitada salta aos
-   olhos. O !important vence a cor inline de população vinda do JS. */
-.cidade.recente {
-  fill: #f0287e !important;
-  stroke: #f0287e;
-  r: calc(3.2px * var(--zoom, 1));
-  animation: pulso-recente 1.5s ease-out infinite;
+/* último acerto da maratona: tinta cheia com contorno branco e o nome numa
+   etiqueta — nenhuma outra marca do mapa é escura assim. O !important vence
+   a cor inline vinda do JS. */
+#mapa .cidade.recente {
+  fill: var(--tinta) !important;
+  opacity: 1;
+  stroke: var(--tinta);
+  r: calc(3.2px * var(--letra, var(--zoom, 1)));
+  animation: pulso-recente 1.5s ease-out 4;
 }
 @keyframes pulso-recente {
-  from { stroke-width: calc(1.2px * var(--zoom, 1)); stroke-opacity: .85; }
-  to { stroke-width: calc(7px * var(--zoom, 1)); stroke-opacity: 0; }
+  from { stroke-width: calc(1.2px * var(--letra, var(--zoom, 1))); stroke-opacity: .85; }
+  to { stroke-width: calc(9px * var(--letra, var(--zoom, 1))); stroke-opacity: 0; }
 }
-.municipio.recente { fill: #f0287e !important; fill-opacity: .5; stroke: #c01060; }
-.rotulo-cidade.recente { fill: #a30d54; }
+.municipio.recente { fill: var(--tinta) !important; stroke: #fff; stroke-width: 2.2; }
 
 /* marcações do modo "Onde fica?": o X do clique e a linha até o lugar certo */
-.marca-clique { stroke: var(--azul-escuro); stroke-width: 1.6; vector-effect: non-scaling-stroke; }
-.linha-clique { stroke: rgba(20, 82, 138, .55); stroke-width: 1; stroke-dasharray: 4 3; fill: none; vector-effect: non-scaling-stroke; }
+.marca-clique, .marca-centro { stroke: var(--tinta); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.linha-clique { stroke: var(--tinta); stroke-width: 1.2; stroke-dasharray: 4 3; fill: none; vector-effect: non-scaling-stroke; }
 
-.circulo-cobertura { fill: rgba(29, 111, 184, .16); stroke: var(--azul); stroke-width: 1.1; vector-effect: non-scaling-stroke; }
+.circulo-cobertura { fill: rgba(123, 45, 91, .13); stroke: var(--destaque); stroke-width: 1.4; vector-effect: non-scaling-stroke; }
 
 /* modos de divisas: elo entre municípios adjacentes citados (a corrente da
    viagem/ponte) e o caminho mínimo revelado no fim (pontilhado; vermelho
    quando o jogador desistiu) */
-.linha-cadeia { stroke: var(--azul); stroke-width: 1.6; stroke-linecap: round; opacity: .85; vector-effect: non-scaling-stroke; }
-.linha-minima { stroke: rgba(20, 82, 138, .75); stroke-width: 1.4; stroke-dasharray: 6 4; fill: none; vector-effect: non-scaling-stroke; }
+.linha-cadeia { stroke: var(--tinta); stroke-width: 2; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.linha-minima { stroke: var(--tinta); stroke-width: 1.6; stroke-dasharray: 6 4; fill: none; vector-effect: non-scaling-stroke; }
 .linha-minima.faltante { stroke: var(--vermelho); }
 
 /* área da faixa/célula: o JS controla a opacidade (fração respondida), então
    a cor caminha do transparente até este tom final conforme os acertos */
-.faixa-area { fill: rgba(26, 127, 55, .2); pointer-events: none; }
-.contador-faixa.completa { fill: var(--verde); }
-.linha-faixa { stroke: rgba(20, 82, 138, .45); stroke-width: .8; fill: none; stroke-dasharray: 5 4; vector-effect: non-scaling-stroke; }
-.contador-faixa {
-  font-size: calc(12px * var(--zoom, 1));
-  font-weight: 700;
-  fill: var(--azul-escuro);
-  paint-order: stroke;
-  stroke: rgba(255,255,255,.85);
-  stroke-width: calc(3px * var(--zoom, 1));
-}
+.faixa-area { fill: rgba(123, 45, 91, .3); pointer-events: none; }
+.linha-faixa { stroke: var(--tinta); stroke-opacity: .6; stroke-width: 1; fill: none; stroke-dasharray: 5 4; vector-effect: non-scaling-stroke; }
+.contador-faixa, .rotulo-cidade { paint-order: stroke; stroke: rgba(255, 255, 255, .9); stroke-linejoin: round; fill: var(--tinta); }
+.contador-faixa { font-size: calc(12px * var(--zoom, 1)); font-weight: 700; stroke-width: calc(3px * var(--zoom, 1)); }
+.contador-faixa.completa { fill: var(--ok); }
 /* faixas/células estreitas demais para o rótulo no zoom atual (grade fina,
    mapa afastado): o JS liga esta classe e os rótulos somem até aproximar */
 #mapa.sem-rotulos-faixa .contador-faixa { display: none; }
 .rotulo-cidade {
-  font-size: calc(8.5px * var(--zoom, 1));
-  fill: #14421f;
-  paint-order: stroke;
-  stroke: rgba(255,255,255,.88);
-  stroke-width: calc(2.5px * var(--zoom, 1));
+  font-size: calc(11px * var(--letra, var(--zoom, 1)));
+  font-weight: 600;
+  stroke-width: calc(3px * var(--letra, var(--zoom, 1)));
   pointer-events: none;
   /* afastamento do ponto, também na escala do zoom */
-  transform: translate(calc(4px * var(--zoom, 1)), calc(-3px * var(--zoom, 1)));
+  transform: translate(calc(5px * var(--letra, var(--zoom, 1))), calc(-4px * var(--letra, var(--zoom, 1))));
 }
 .rotulo-cidade.faltante { fill: var(--vermelho); }
-.rotulo-cidade.centro-palpite { fill: var(--azul-escuro); }
-.marca-centro { stroke: var(--azul-escuro); stroke-width: 1.6; vector-effect: non-scaling-stroke; }
+.rotulo-cidade.recente {
+  fill: #fff;
+  stroke: var(--tinta);
+  stroke-linejoin: miter;
+  stroke-width: calc(8px * var(--letra, var(--zoom, 1)));
+  transform: translate(calc(13px * var(--letra, var(--zoom, 1))), calc(-9px * var(--letra, var(--zoom, 1))));
+}
 
 /* ---------- fundo de satélite ---------- */
 /* sobre a imagem escura, contornos e pontos passam a tons claros */
-#mapa.satelite .estado { fill: rgba(0,0,0,0); stroke: rgba(255,255,255,.65); }
+#mapa.satelite .mar { display: none; }
+body #mapa.satelite .estado, body[data-tela] #mapa.satelite.com-formas.cor-pop .estado { fill: rgba(0,0,0,0); stroke: rgba(255,255,255,.7); }
+#mapa.satelite .divisa { stroke: rgba(255,255,255,.7); }
+#mapa.satelite .nomes-uf { fill: #fff; }
+#mapa.satelite .contorno { stroke: #fff; stroke-opacity: .25; }
 #mapa.satelite .cidade { fill: #f2ecdb; opacity: .55; }
-#mapa.satelite .cidade.coberta { fill: #67e88c; }
-#mapa.satelite .cidade.centro-palpite { fill: #ffcf4d; }
-#mapa.satelite .cidade.achada { fill: #67e88c; }
-#mapa.satelite .cidade.faltante { fill: #fff; stroke: #ff7a70; }
-#mapa.satelite .cidade.coberta, #mapa.satelite .cidade.centro-palpite, #mapa.satelite .cidade.achada {
-  stroke: rgba(255, 255, 255, .55);
-}
-#mapa.satelite .municipio { stroke: rgba(255, 255, 255, .5); }
-#mapa.satelite .municipio.coberta, #mapa.satelite .municipio.achada { fill: #67e88c; }
-#mapa.satelite .municipio.centro-palpite { fill: #ffcf4d; }
-#mapa.satelite .municipio.faltante { fill: #ff7a70; stroke: #ff7a70; }
-#mapa.satelite .cidade.recente { fill: #ff64ab !important; stroke: #ff64ab; }
-#mapa.satelite .municipio.recente { fill: #ff64ab !important; stroke: #ffb1d4; }
-#mapa.satelite .rotulo-cidade.recente { fill: #ffc2dd; }
-#mapa.satelite .circulo-cobertura { fill: rgba(124, 192, 255, .18); stroke: #7cc0ff; }
-#mapa.satelite .linha-cadeia { stroke: #7cc0ff; }
-#mapa.satelite .linha-minima { stroke: rgba(255, 255, 255, .8); }
+#mapa.satelite .cidade.coberta, #mapa.satelite .cidade.achada { fill: #67e88c; opacity: 1; stroke: rgba(255, 255, 255, .7); }
+#mapa.satelite .cidade.centro-palpite { fill: #ffcf4d; opacity: 1; stroke: #fff; }
+#mapa.satelite .cidade.faltante { fill: #fff; stroke: #ff7a70; opacity: 1; }
+#mapa.satelite .municipio { fill-opacity: .82; }
+#mapa.satelite .municipio.faltante { fill: #ff7a70; fill-opacity: .4; stroke: #ff7a70; }
+#mapa.satelite .cidade.recente, #mapa.satelite .municipio.recente { fill: #fff !important; stroke: var(--tinta); fill-opacity: 1; }
+#mapa.satelite .circulo-cobertura { fill: rgba(251, 227, 142, .2); stroke: var(--amarelo); }
+#mapa.satelite .linha-cadeia, #mapa.satelite .linha-minima { stroke: #fff; }
 #mapa.satelite .linha-minima.faltante { stroke: #ff7a70; }
-#mapa.satelite .faixa-area { fill: rgba(103, 232, 140, .28); }
-#mapa.satelite .contador-faixa.completa { fill: #67e88c; }
-#mapa.satelite .linha-faixa { stroke: rgba(255,255,255,.6); }
-#mapa.satelite .contador-faixa { fill: #fff; stroke: rgba(8,18,28,.7); }
-#mapa.satelite .rotulo-cidade { fill: #fff; stroke: rgba(8,18,28,.75); }
+#mapa.satelite .faixa-area { fill: rgba(251, 227, 142, .4); }
+#mapa.satelite .linha-faixa { stroke: #fff; }
+#mapa.satelite .contador-faixa, #mapa.satelite .rotulo-cidade { fill: #fff; stroke: rgba(12, 10, 24, .8); }
+#mapa.satelite .contador-faixa.completa { fill: #a6f0b9; }
 #mapa.satelite .rotulo-cidade.faltante { fill: #ffb3ad; }
-#mapa.satelite .rotulo-cidade.centro-palpite { fill: #ffe9a8; }
-#mapa.satelite .marca-centro { stroke: #ffcf4d; }
-#mapa.satelite .marca-clique { stroke: #ffcf4d; }
-#mapa.satelite .linha-clique { stroke: rgba(255,255,255,.65); }
+#mapa.satelite .rotulo-cidade.recente { stroke: var(--tinta); }
+#mapa.satelite .marca-centro, #mapa.satelite .marca-clique, #mapa.satelite .linha-clique { stroke: var(--amarelo); }
 
-/* ---------- modal ---------- */
+/* ---------- janelas ---------- */
 .modal {
   position: fixed;
   inset: 0;
-  background: rgba(5, 10, 16, .68);
+  z-index: 20;
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 20;
-  backdrop-filter: blur(2px);
+  background: #2c234099;
 }
 /* o modal de recordes é um <dialog> nativo (showModal): ocupa a tela inteira
    como o .modal de sempre — o clique fora da caixa cai no próprio dialog */
-dialog.modal {
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  max-height: none;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  color: inherit;
-}
+dialog.modal { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; color: inherit; }
 dialog.modal:not([open]) { display: none; }
 dialog.modal::backdrop { background: transparent; }
 .modal-caixa {
   width: min(680px, 92vw);
-  max-height: 84vh;
+  max-height: 86vh;
   overflow-y: auto;
-  background: var(--painel-2);
-  border: 1px solid var(--borda-forte);
-  border-radius: 16px;
-  padding: 18px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  box-shadow: 0 18px 50px rgba(0, 0, 0, .5);
-  scrollbar-width: thin;
-  scrollbar-color: var(--borda-forte) transparent;
+  gap: 14px;
+  padding: 22px;
+  background: var(--papel);
+  border: 2px solid var(--tinta);
 }
-.modal-topo { display: flex; justify-content: space-between; align-items: center; }
+.modal-topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.modal-topo h2 { margin: 0; font-size: 24px; letter-spacing: -.02em; }
 .modal-acoes { display: flex; gap: 8px; }
 .modal-acoes button { flex: 1; }
-#nota-import { font-weight: 600; color: var(--ok); }
-.modal-topo h2 { margin: 0; font-size: 17px; }
-.modal-nota { margin: 0; font-size: 12.5px; color: var(--texto-suave); }
-#lista-recordes { display: flex; flex-direction: column; gap: 8px; }
-.item-recorde {
-  border: 1px solid var(--borda);
-  border-radius: 10px;
-  background: var(--painel);
-  padding: 9px 12px;
-  font-size: 13px;
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  align-items: center;
-}
-.item-recorde .info b { font-size: 14.5px; color: var(--ouro-claro); }
-.item-recorde small { color: var(--texto-suave); display: block; }
+.modal-nota { margin: 0; line-height: 1.5; }
+#nota-import { font-weight: 600; }
+#lista-recordes { display: flex; flex-direction: column; }
+.item-recorde { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid var(--fio); }
+.item-recorde .info b { font-size: 18px; }
+.item-recorde small { display: block; font-size: 13.5px; }
 .item-recorde button { flex-shrink: 0; }
+.bloco { padding: 0 0 14px; line-height: 1.5; border-bottom: 1px solid var(--fio); }
+.bloco:last-child { padding-bottom: 0; border-bottom: none; }
+.bloco h3 { margin: 0 0 6px; font-size: 15px; font-weight: 600; }
+.bloco.conta, .bloco.pix { display: flex; flex-direction: column; gap: 10px; padding: 14px; background: var(--amarelo-claro); border: 1.5px solid var(--tinta); }
+.modal-apoio { width: min(460px, 92vw); }
+.pix-chave { display: flex; gap: 8px; align-items: center; }
+.pix-chave code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 9px 10px; background: var(--papel); border: 1.5px solid var(--tinta); }
 
-/* ---------- blocos das páginas de densidade e estatísticas ---------- */
-.bloco {
-  border: 1px solid var(--borda);
-  border-radius: 12px;
-  background: var(--painel-2);
-  padding: 11px 12px;
-  font-size: 13px;
-  line-height: 1.5;
-}
-.bloco h3 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--texto-suave); }
-
-/* ---------- responsivo ---------- */
-@media (max-width: 900px) {
-  main { flex-direction: column; }
-  #painel {
-    width: 100%;
-    border-right: none;
-    border-bottom: 1px solid var(--borda);
-    max-height: 55vh;
-  }
-  #mapa-wrap { min-height: 45vh; }
-  /* o header quebra em duas linhas: marca em cima, ações embaixo */
-  header { flex-wrap: wrap; padding: 8px 12px; row-gap: 6px; }
-  .marca-texto small { display: none; }
-  .marca-icone { width: 32px; height: 32px; font-size: 17px; }
-  .header-acoes { width: 100%; justify-content: flex-start; }
-  .header-acoes .botao-sec { padding: 6px 10px; font-size: 12px; white-space: nowrap; }
-
-  /* a dica de navegação do canto atropelaria a legenda na tela estreita —
-     e pinça/arrasto dispensam manual */
-  #dica-zoom { display: none; }
-  /* na tela pequena o painel de últimos palpites encolhe: 4 itens, colado no fundo */
-  #recentes-maratona { bottom: 8px; max-width: 46%; font-size: 11px; }
-  #recentes-maratona li:nth-child(n+5) { display: none; }
-
-  /* iOS amplia a página inteira ao focar um campo com fonte menor que 16px */
-  #config input, #config select, #input-palpite { font-size: 16px; }
-
-  /* alvos de toque maiores para os controles sobre o mapa */
-  #botoes-zoom button { width: 44px; height: 44px; font-size: 20px; }
-  #botoes-mapa button { padding: 8px 12px; font-size: 13px; min-height: 44px; }
-  #btn-config-jogo { width: 44px; height: 44px; font-size: 22px; }
-
-  /* Partida em andamento (classe posta pelo js): o mapa sobe para o topo —
-     como num app — e o painel embaixo fica só com o jogo (pergunta, campo
-     de palpite, feedback, placar e listas). Altura em dvh: encolhe junto
-     com o teclado na tela, onde o navegador redimensiona a página. */
-  body.jogo-ativo header .header-acoes { display: none; }
-  body.jogo-ativo #mapa-wrap {
-    order: -1;
-    flex: 0 0 auto;
-    min-height: 0;
-    height: 44vh;
-    height: 44dvh;
-  }
-  body.jogo-ativo #painel {
-    flex: 1;
-    min-height: 0;
-    max-height: none;
-    border-bottom: none;
-    border-top: 1px solid var(--borda);
-  }
-  /* dentro do jogo, o que se usa a cada palpite vem primeiro: pergunta,
-     campo de texto, feedback e resultado — placar e listas logo abaixo
-     continuam à vista mesmo com o teclado aberto rolando o campo pro topo */
-  body.jogo-ativo #jogo-topo { order: -10; }
-  body.jogo-ativo #fim-jogo { order: -6; }
-  body.jogo-ativo #fim-acoes { order: -5; }
-  body.jogo-ativo #alvo-clique { order: -4; }
-  body.jogo-ativo #linha-palpite { order: -3; }
-  body.jogo-ativo #feedback { order: -2; }
-  body.jogo-ativo #dica-atual { order: -1; }
-  body.jogo-ativo #btn-dica { order: -1; }
-}
-
-/* celular estreito: os atalhos do topo ficam só com o emoji, ao lado da marca */
-@media (max-width: 520px) {
-  .rotulo-topo { display: none; }
-  .header-acoes { width: auto; }
-  .header-acoes .botao-sec { font-size: 15px; padding: 6px 9px; min-height: 44px; min-width: 44px; }
-}
-
-/* =====================================================================
-   Camada de site: marca, desafio do dia, aviso de privacidade, anúncios,
-   apoio, tutorial e rodapé
-   ===================================================================== */
-:root { --fonte-display: "Sora", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-
-/* ---------- marca e tipografia de display ---------- */
-.marca-icone img { width: 36px; height: 36px; display: block; border-radius: 10px; }
-.marca-icone { background: none; border: none; width: auto; height: auto; }
-.marca-texto b {
-  font-family: var(--fonte-display);
-  font-size: 18px;
-  font-weight: 800;
-  letter-spacing: -.01em;
-}
-.grupo-modos h2, .modo-cabecalho h2, .modal-topo h2, #jogo-titulos b, .carta-texto b,
-.card-diario b, .tutorial-cartao h3 { font-family: var(--fonte-display); }
-.carta-texto b { font-weight: 700; letter-spacing: -.005em; }
-.botao-pri { font-family: var(--fonte-display); letter-spacing: .01em; }
-
-/* ícone de cada modo colorido pelo grupo (estude, cubra, memória, divisas, caça) */
-.grupo-modos:nth-of-type(1) .carta-icone { background: linear-gradient(150deg, rgba(106,178,239,.32), rgba(106,178,239,.08)); border-color: rgba(106,178,239,.4); }
-.grupo-modos:nth-of-type(2) .carta-icone { background: linear-gradient(150deg, rgba(245,185,66,.32), rgba(245,185,66,.08)); border-color: rgba(245,185,66,.4); }
-.grupo-modos:nth-of-type(3) .carta-icone { background: linear-gradient(150deg, rgba(87,217,138,.3), rgba(87,217,138,.07)); border-color: rgba(87,217,138,.4); }
-.grupo-modos:nth-of-type(4) .carta-icone { background: linear-gradient(150deg, rgba(240,40,126,.3), rgba(240,40,126,.07)); border-color: rgba(240,40,126,.4); }
-.grupo-modos:nth-of-type(5) .carta-icone { background: linear-gradient(150deg, rgba(174,129,255,.3), rgba(174,129,255,.07)); border-color: rgba(174,129,255,.4); }
-.carta-modo:hover .carta-icone { transform: scale(1.06); }
-.carta-icone { transition: transform .15s; }
-
-/* ---------- desafio do dia ---------- */
-.card-diario {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  width: 100%;
-  padding: 14px 16px 13px;
-  font: inherit;
-  text-align: left;
-  color: var(--texto);
-  cursor: pointer;
-  border-radius: 16px;
-  border: 1px solid rgba(245, 185, 66, .45);
-  background:
-    radial-gradient(120% 140% at 100% 0%, rgba(240, 40, 126, .22), transparent 55%),
-    linear-gradient(160deg, #1f2f44, #142334);
-  box-shadow: 0 6px 24px rgba(0, 0, 0, .25), inset 0 1px 0 rgba(255, 255, 255, .06);
-  overflow: hidden;
-  transition: transform .15s, border-color .15s;
-}
-.card-diario::after {
-  /* silhueta do Brasil ao fundo, à direita */
-  content: "";
-  position: absolute;
-  right: -18px;
-  top: -8px;
-  width: 132px;
-  height: 132px;
-  background: url("../img/brasil-silhueta.svg") no-repeat center / contain;
-  opacity: .1;
-  pointer-events: none;
-}
-.card-diario:hover { transform: translateY(-1px); border-color: var(--ouro); }
-.card-diario-topo { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: var(--texto-suave); }
-.card-diario-selo {
-  font-family: var(--fonte-display);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  color: var(--ouro);
-}
-.card-diario b { font-size: 17px; font-weight: 800; letter-spacing: -.01em; }
-.card-diario small { font-size: 12.5px; line-height: 1.45; color: var(--texto-suave); max-width: 86%; }
-.card-diario-status {
-  margin-top: 4px;
-  font-size: 12.5px;
-  font-weight: 650;
-  color: var(--ouro-claro);
-}
-.card-diario-status:empty { display: none; }
-.card-diario.jogado { border-color: rgba(87, 217, 138, .45); }
-.card-diario.jogado .card-diario-selo { color: var(--ok); }
-
-/* resultado do desafio do dia em emojis */
-.diario-emojis {
-  font-size: 18px;
-  letter-spacing: 2px;
-  line-height: 1.5;
-  word-break: break-all;
-  margin: 6px 0 2px;
-}
-.diario-seq { font-size: 12.5px; color: var(--texto-suave); }
-.diario-seq b { color: var(--ouro-claro); }
-#diario-relogio { font-variant-numeric: tabular-nums; }
-
-/* ---------- resultado ---------- */
-.resultado-topo { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-.resultado-pct {
-  font-family: var(--fonte-display);
-  font-size: 34px;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -.02em;
-}
-#fim-jogo .resultado-pct { color: var(--ok); }
-#fim-jogo.recorde .resultado-pct { color: var(--ouro-claro); }
-.resultado-titulo { font-family: var(--fonte-display); font-weight: 700; font-size: 14px; }
-#fim-acoes .botao-sec { padding: 10px 12px; }
-
-/* ---------- espaços de anúncio (só resultado e tela de modos) ---------- */
+/* ---------- anúncios (só resultado e tela de modos) e rodapé ---------- */
 .anuncio { display: flex; flex-direction: column; gap: 2px; min-height: 90px; }
-.anuncio[hidden] { display: none; }
-.anuncio-rotulo { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: #5f7488; }
-
-/* ---------- rodapé da tela de modos ---------- */
-.rodape {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 14px;
-  margin-top: 4px;
-  padding: 10px 2px 2px;
-  border-top: 1px solid var(--borda);
-  font-size: 11.5px;
-  color: #5f7488;
-}
-.rodape a { color: var(--texto-suave); text-decoration: none; }
-.rodape a:hover { color: var(--ouro); }
-.rodape span { margin-left: auto; }
+.anuncio-rotulo { font-size: 12px; color: var(--suave); }
+.rodape { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; }
+.rodape, .rodape a { color: var(--mar-escuro); }
+.com-satelite .rodape, .com-satelite .rodape a { color: #cfe6f5; }
 
 /* ---------- aviso de privacidade ---------- */
 #aviso-privacidade {
   position: fixed;
   left: 12px;
   right: 12px;
-  bottom: 12px;
+  bottom: 24px;
   z-index: 25;
   display: flex;
   align-items: center;
-  gap: 14px;
-  max-width: 760px;
+  gap: 16px;
+  max-width: 780px;
   margin: 0 auto;
-  padding: 12px 14px 12px 16px;
-  font-size: 13px;
+  padding: 14px 16px;
   line-height: 1.5;
-  color: var(--texto);
-  background: rgba(22, 37, 52, .97);
-  border: 1px solid var(--borda-forte);
-  border-radius: 14px;
-  box-shadow: 0 14px 40px rgba(0, 0, 0, .5);
-  animation: tela-entra .25s ease-out;
+  background: var(--papel);
+  border: 2px solid var(--tinta);
 }
-#aviso-privacidade p { margin: 0; flex: 1; color: var(--texto-suave); }
-#aviso-privacidade a { color: var(--info); }
+#aviso-privacidade p { margin: 0; flex: 1; }
 .aviso-botoes { display: flex; gap: 8px; flex-shrink: 0; }
-.aviso-botoes button { padding: 9px 13px; font-size: 13px; }
-@media (max-width: 600px) {
-  #aviso-privacidade { flex-direction: column; align-items: stretch; }
-  .aviso-botoes button { flex: 1; }
-}
-
-/* ---------- apoio (Pix) ---------- */
-.botao-sec.apoiar { border-color: rgba(245, 185, 66, .45); color: var(--ouro-claro); }
-.botao-sec.apoiar:hover { background: rgba(245, 185, 66, .12); }
-.modal-apoio { width: min(460px, 92vw); }
-.bloco.pix { display: flex; flex-direction: column; gap: 8px; }
-.pix-chave { display: flex; gap: 8px; align-items: center; }
-.pix-chave code {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: #0d1824;
-  border: 1px solid var(--borda);
-  font-size: 13px;
-}
-.bloco.pix small { color: var(--texto-suave); }
 
 /* ---------- tutorial ---------- */
 #tutorial { position: fixed; inset: 0; z-index: 30; }
-#tutorial[hidden] { display: none; }
 .tutorial-holofote {
   position: fixed;
-  border-radius: 14px;
-  box-shadow: 0 0 0 9999px rgba(5, 10, 16, .72), 0 0 0 3px rgba(245, 185, 66, .9), 0 0 24px rgba(245, 185, 66, .45);
+  box-shadow: 0 0 0 9999px #2c2340b3, 0 0 0 4px var(--amarelo);
   pointer-events: none;
   transition: left .25s, top .25s, width .25s, height .25s;
 }
-.tutorial-holofote[hidden] { display: none; }
 .tutorial-cartao {
   position: fixed;
-  width: min(380px, calc(100vw - 24px));
-  padding: 16px 18px 14px;
-  background: var(--painel-2);
-  border: 1px solid var(--borda-forte);
-  border-radius: 16px;
-  box-shadow: 0 18px 50px rgba(0, 0, 0, .55);
-  animation: tela-entra .2s ease-out;
+  width: min(390px, calc(100vw - 24px));
+  padding: 20px;
+  background: var(--papel);
+  border: 2px solid var(--tinta);
 }
 .tutorial-cartao.centro { top: 50%; left: 50%; transform: translate(-50%, -50%); }
 /* sem alvo na tela o fundo escurece por inteiro */
-.tutorial-holofote[hidden] + .tutorial-cartao { box-shadow: 0 0 0 9999px rgba(5, 10, 16, .72), 0 18px 50px rgba(0, 0, 0, .55); }
-.tutorial-passo { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--ouro); font-weight: 700; }
-.tutorial-cartao h3 { margin: 4px 0 6px; font-size: 17px; font-weight: 800; letter-spacing: -.01em; }
-.tutorial-cartao p { margin: 0 0 12px; font-size: 13.5px; line-height: 1.55; color: var(--texto-suave); }
-.tutorial-cartao p b { color: var(--texto); }
-.tutorial-cartao code { background: #0d1824; padding: 1px 6px; border-radius: 5px; font-size: 12.5px; color: var(--texto); }
+.tutorial-holofote[hidden] + .tutorial-cartao { box-shadow: 0 0 0 9999px #2c2340b3; }
+.tutorial-passo { font-size: 13.5px; font-weight: 600; color: var(--destaque); }
+.tutorial-cartao h3 { margin: 4px 0 8px; font-size: 22px; line-height: 1.2; letter-spacing: -.02em; }
+.tutorial-cartao p { margin: 0 0 16px; font-size: 15px; line-height: 1.5; }
+.tutorial-cartao code { padding: 1px 6px; font-size: 14px; background: var(--trilho); }
 .tutorial-botoes { display: flex; gap: 8px; align-items: center; }
 .tutorial-espaco { flex: 1; }
-.tutorial-botoes button { padding: 8px 12px; font-size: 13px; }
-.tutorial-botoes button:disabled { opacity: .35; cursor: default; }
+.tutorial-botoes button:disabled { opacity: .35; }
 @media (max-width: 600px) {
-  .tutorial-cartao, .tutorial-cartao.centro {
-    top: auto !important;
-    left: 12px !important;
-    right: 12px;
-    bottom: 12px;
-    width: auto;
-    transform: none;
-  }
+  .tutorial-cartao, .tutorial-cartao.centro { top: auto !important; left: 12px !important; right: 12px; bottom: 12px; width: auto; transform: none; }
   .tutorial-cartao.topo { top: 12px !important; bottom: auto; }
+  #aviso-privacidade { flex-direction: column; align-items: stretch; bottom: 12px; gap: 10px; }
+  .aviso-botoes button { flex: 1; min-height: 44px; }
 }
 
-/* =====================================================================
-   Convites da tela inicial, configuração dobrada, Maior ou menor?, conta
-   ===================================================================== */
-/* ---------- convites (três portas de entrada) ---------- */
-.convites { display: flex; flex-direction: column; gap: 8px; }
-.convite {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px 12px;
-  width: 100%;
-  padding: 11px 12px;
-  font: inherit;
-  text-align: left;
-  color: var(--texto);
-  background: var(--painel-2);
-  border: 1px solid var(--borda);
-  border-radius: 14px;
-}
-.convite-botao { cursor: pointer; transition: border-color .15s, background .15s, transform .15s; }
-.convite-botao:hover { background: var(--painel-3); border-color: var(--borda-forte); transform: translateX(2px); }
-.convite-botao:hover .carta-seta { color: var(--ouro); }
-.convite-botao:focus-visible { outline: 2px solid rgba(245, 185, 66, .8); outline-offset: 2px; }
-.convite-icone {
-  font-size: 21px;
-  width: 44px;
-  height: 44px;
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  border-radius: 12px;
-  background: linear-gradient(150deg, rgba(87,217,138,.3), rgba(87,217,138,.07));
-  border: 1px solid rgba(87,217,138,.4);
-}
-#convite-maratona .convite-icone { background: linear-gradient(150deg, rgba(245,185,66,.32), rgba(245,185,66,.08)); border-color: rgba(245,185,66,.4); }
-.convite-explorar .convite-icone { background: linear-gradient(150deg, rgba(174,129,255,.3), rgba(174,129,255,.07)); border-color: rgba(174,129,255,.4); }
-.convite-texto { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 160px; }
-.convite-texto b { font-family: var(--fonte-display); font-size: 14px; font-weight: 700; letter-spacing: -.005em; }
-.convite-texto small { font-size: 12px; line-height: 1.35; color: var(--texto-suave); }
-.convite-linha { display: flex; gap: 6px; width: 100%; }
-.convite-linha select {
-  flex: 1;
-  min-width: 0;
-  padding: 9px 11px;
-  font-size: 14px;
-  font-family: inherit;
-  border: 1px solid var(--borda);
-  border-radius: 10px;
-  color: var(--texto);
-  background: #0d1824;
-}
-.convite-linha select:focus { outline: none; border-color: var(--ouro); }
-.convite-linha .botao-pri { padding: 9px 16px; white-space: nowrap; }
-.convite-seta { transition: transform .2s; }
-.convite-explorar.aberto .convite-seta { transform: rotate(180deg); }
-.catalogo { display: flex; flex-direction: column; gap: 12px; }
-.catalogo[hidden] { display: none; }
-/* o grupo "comece por aqui" é o primeiro: cor própria (o resto desliza uma
-   posição na sequência de cores por grupo) */
-.grupo-modos:nth-of-type(1) .carta-icone { background: linear-gradient(150deg, rgba(87,217,138,.3), rgba(87,217,138,.07)); border-color: rgba(87,217,138,.4); }
-.grupo-modos:nth-of-type(2) .carta-icone { background: linear-gradient(150deg, rgba(106,178,239,.32), rgba(106,178,239,.08)); border-color: rgba(106,178,239,.4); }
-.grupo-modos:nth-of-type(3) .carta-icone { background: linear-gradient(150deg, rgba(245,185,66,.32), rgba(245,185,66,.08)); border-color: rgba(245,185,66,.4); }
-.grupo-modos:nth-of-type(4) .carta-icone { background: linear-gradient(150deg, rgba(87,217,138,.3), rgba(87,217,138,.07)); border-color: rgba(87,217,138,.4); }
-.grupo-modos:nth-of-type(5) .carta-icone { background: linear-gradient(150deg, rgba(240,40,126,.3), rgba(240,40,126,.07)); border-color: rgba(240,40,126,.4); }
-.grupo-modos:nth-of-type(6) .carta-icone { background: linear-gradient(150deg, rgba(174,129,255,.3), rgba(174,129,255,.07)); border-color: rgba(174,129,255,.4); }
+/* ---------- tela pequena ---------- */
+@media (max-width: 900px) {
+  :root { --margem: 14px; }
+  header { align-items: center; padding: 12px 14px; }
+  .marca-texto b { font-size: 22px; }
+  body[data-tela] .marca-texto b { font-size: 24px; white-space: nowrap; }
+  .marca-texto small { display: none; }
+  main { flex-direction: column; }
+  #painel { width: auto; align-self: stretch; max-height: 55vh; margin: 0; border-width: 2px 0; }
+  #mapa-wrap { min-height: 45vh; }
+  #dica-zoom, #graus { display: none !important; }
+  .nome-mar { font-size: 34px; }
+  #mapa.longe .contorno { stroke-opacity: .16; stroke-width: .25; }
+  #mapa.longe.com-formas .cidade:not(.centro-palpite):not(.faltante):not([data-sem-forma]):not(.recente) { opacity: 0; }
+  body[data-tela="modos"] .nomes-uf, body[data-tela="modos"] .nome-mar.pacifico { display: none; }
+  header, #painel { position: relative; z-index: 5; }
+  header { z-index: 6; }
 
-/* ---------- configuração: resumo + opções dobradas ---------- */
-.linha-resumo { display: flex; align-items: center; gap: 10px; }
-.resumo-config { flex: 1; min-width: 0; font-size: 12.5px; line-height: 1.45; color: var(--texto-suave); }
-#btn-personalizar { flex-shrink: 0; font-size: 12.5px; padding: 8px 12px; }
-#config-avancado { display: flex; flex-direction: column; gap: 10px; }
-#config-avancado[hidden] { display: none; }
-.recorde-antigo { color: var(--ouro-claro); }
+  /* iOS amplia a página inteira ao focar um campo com fonte menor que 16px */
+  #config input, #config select, #input-palpite, .convite-linha select, .rotulo-rank select, #bloco-ufs select { min-height: 46px; font-size: 16px; }
+  .botao-pri, .botao-sec { min-height: 46px; }
 
-/* ---------- "próximo passo" no fim da partida ---------- */
-.seguinte { width: 100%; padding: 12px 14px; }
-body.jogo-ativo #btn-seguinte { order: -5; }
+  /* tela inicial e configuração: o mapa é a capa e a página rola inteira */
+  body[data-tela="modos"], body[data-tela="config"] { height: auto; min-height: 100%; }
+  body[data-tela="modos"] main, body[data-tela="config"] main { flex: none; }
+  #mapa-wrap { margin: 0; }
+  body[data-tela="modos"] #mapa-wrap, body[data-tela="config"] #mapa-wrap { order: -1; flex: none; min-height: 0; height: 38vh; margin: 0 14px 16px; }
+  body[data-tela="config"] #mapa-wrap { height: 22vh; }
+  body[data-tela="modos"] #mapa, body[data-tela="config"] #mapa { pointer-events: none; }
+  body[data-tela="modos"] #painel, body[data-tela="config"] #painel { max-height: none; overflow: visible; }
+  body[data-tela="config"] #painel { min-height: 70vh; border-bottom: none; }
+  body[data-tela="modos"] #painel { padding: 0 14px 20px; background: none; border: none; }
+  .carta-modo { padding: 8px 0; }
+  .carta-modo b { display: block; font-size: 16px; font-weight: 600; }
+  .carta-modo small { font-size: 14px; }
+  .grupo-modos { padding: 10px 0 10px 30px; }
+  .grupo-modos::before { top: 14px; bottom: 14px; }
+  .grupo-modos h2 { margin: 0; font-size: 13.5px; font-weight: 600; color: var(--destaque); }
+  .convite-estado label { font-size: 16px; }
+  .convite-estado small { display: block; font-size: 14px; }
+  /* o duelo dispensa o teclado: vem antes da lista */
+  .legenda-titulo, .convite-maratona { order: -2; }
+  .convite-estado { order: -1; padding-bottom: 16px; }
 
-/* ---------- Maior ou menor? ---------- */
-#comparar {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 12px 12px 10px;
-  border-radius: 12px;
-  background: rgba(106, 178, 239, .1);
-  border: 1px solid rgba(106, 178, 239, .35);
-}
-#comparar[hidden] { display: none; }
-body.jogo-ativo #comparar { order: -4; }
-.comparar-pergunta { font-size: 14px; line-height: 1.45; }
-.comparar-pergunta b { color: var(--ouro-claro); }
-.comparar-cartas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.carta-comp {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: 14px 12px;
-  min-height: 84px;
-  font: inherit;
-  text-align: left;
-  color: var(--texto);
-  background: var(--painel-2);
-  border: 1px solid var(--borda-forte);
-  border-radius: 12px;
-  cursor: pointer;
-  transition: border-color .12s, background .12s, transform .12s;
-}
-.carta-comp b { font-family: var(--fonte-display); font-size: 15.5px; font-weight: 700; line-height: 1.2; }
-.carta-comp small { font-size: 12px; color: var(--texto-suave); }
-button.carta-comp:hover { background: var(--painel-3); border-color: var(--ouro); transform: translateY(-1px); }
-button.carta-comp:focus-visible { outline: 2px solid rgba(245, 185, 66, .8); outline-offset: 2px; }
-.carta-comp.revelada { cursor: default; }
-.carta-comp.revelada.maior { border-color: rgba(87, 217, 138, .7); background: rgba(87, 217, 138, .1); }
-.carta-comp.revelada.menor { opacity: .8; }
-.carta-comp.revelada.escolhida.menor { border-color: rgba(255, 138, 128, .7); background: rgba(255, 138, 128, .08); }
-.carta-comp .comp-valor { margin-top: 4px; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ouro-claro); }
-.comparar-nota { font-size: 11.5px; color: var(--texto-suave); }
-.comparar-acoes { display: flex; gap: 8px; }
-.comparar-acoes .botao-pri { flex: 1; }
-/* ordene: lista de cinco, toque na ordem */
-.ordene-lista { display: flex; flex-direction: column; gap: 6px; }
-.ordene-item { flex-direction: row; align-items: center; gap: 10px; min-height: 0; padding: 10px 12px; }
-.ordene-item small { margin-left: auto; }
-.ordene-num {
-  width: 30px;
-  height: 30px;
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--texto-suave);
-  border: 1px dashed var(--borda-forte);
-}
-.ordene-item.escolhido { border-color: var(--ouro); background: rgba(245, 185, 66, .1); }
-.ordene-item.escolhido .ordene-num { color: #2a1c02; background: var(--ouro); border-style: solid; border-color: var(--ouro); }
-.ordene-revelado { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
-.ordene-rev { display: flex; align-items: baseline; gap: 8px; padding: 4px 8px; border-radius: 8px; }
-.ordene-rev span { width: 26px; font-weight: 700; color: var(--texto-suave); }
-.ordene-rev small { margin-left: auto; color: var(--texto-suave); text-align: right; }
-.ordene-rev.certo { background: rgba(87, 217, 138, .1); }
-.ordene-rev.errado { background: rgba(255, 138, 128, .08); }
+  /* Partida: o mapa sobe para o topo — como num app — com o nome do jogo
+     numa faixa sobre ele, e a folha branca embaixo fica só com o jogo.
+     Altura em dvh: encolhe junto com o teclado na tela, onde o navegador
+     redimensiona a página. */
+  body.jogo-ativo header { display: none; }
+  body.jogo-ativo main { position: relative; overflow: hidden; }
+  body.jogo-ativo #mapa-wrap { order: -1; flex: 0 0 auto; min-height: 0; height: 46vh; height: 46dvh; padding: 62px 0 6px; }
+  /* celular baixo: o mapa encolhe e sobra largura; ele vai para a direita e
+     deixa a sobra para os botões, em vez de ficar debaixo deles */
+  body.jogo-ativo #mapa-wrap { padding-left: clamp(0px, calc(100vw - 46dvh), 84px); }
+  body.jogo-ativo #painel { position: static; flex: 1; min-height: 0; max-height: none; border-width: 2px 0 0; }
+  body.jogo-ativo #jogo-topo {
+    position: absolute;
+    z-index: 6;
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    align-items: center;
+    gap: 4px;
+    min-height: 48px;
+    background: var(--papel);
+    border: 2px solid var(--tinta);
+  }
+  #btn-config-jogo { width: 44px; height: 44px; margin: 0; }
+  #jogo-titulos { padding: 4px 10px 4px 0; }
+  #jogo-titulos b { line-height: 1.2; }
+  #jogo-titulos small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* ---------- conta Google ---------- */
-.botao-sec.conta-topo.ligado { border-color: rgba(87, 217, 138, .45); color: var(--ok); }
-.bloco.conta { display: flex; flex-direction: column; gap: 10px; background: rgba(106, 178, 239, .08); border-color: rgba(106, 178, 239, .35); }
-.conta-texto { font-size: 13px; line-height: 1.5; }
-.conta-acoes button { flex: 1; }
-#recorde-atual a, #fim-jogo a { color: var(--info); }
-@media (max-width: 520px) {
-  .comparar-cartas { grid-template-columns: 1fr; }
-  .carta-comp { min-height: 0; }
+  /* o que se usa a cada palpite vem primeiro: número, pergunta, campo e
+     resposta — continuam à vista com o teclado aberto */
+  body.jogo-ativo #area-jogo { gap: 12px; }
+  body.jogo-ativo #fim-jogo { order: -8; }
+  body.jogo-ativo #fim-acoes, body.jogo-ativo #btn-seguinte { order: -7; }
+  body.jogo-ativo #placar-grande { order: -6; }
+  body.jogo-ativo .barra { order: -5; }
+  body.jogo-ativo #alvo-clique, body.jogo-ativo #comparar { order: -4; padding-top: 0; border-top: none; }
+  body.jogo-ativo #linha-palpite { order: -3; }
+  body.jogo-ativo #feedback { order: -2; }
+  body.jogo-ativo #dica-atual, body.jogo-ativo #btn-dica { order: -1; }
+  #placar-grande > b { display: inline; font-size: 30px; }
+  #placar-grande > span { display: inline; }
+
+  /* camadas: Formas sempre à mão, o resto atrás do botão */
+  /* canto de baixo à esquerda, em cima do zoom: é onde o mapa do Brasil não
+     tem município nenhum para encobrir */
+  #botoes-mapa { top: auto; right: auto; left: 8px; bottom: 54px; width: 136px; }
+  body.jogo-ativo #botoes-mapa:not(.aberto) > :not(#btn-formas):not(#btn-camadas) { display: none; }
+  #botoes-mapa:not(.aberto) #btn-formas { border-top: none; }
+  .titulo-camadas { display: none; }
+  #cores-formas .titulo-camadas { display: block; }
+  #btn-camadas { display: block !important; order: 2; }
+  /* abertas, em duas colunas: cabem acima da folha com alvos de 44px */
+  #botoes-mapa.aberto { top: 64px; bottom: auto; display: grid; grid-template-columns: 1fr 1fr; width: 268px; z-index: 6; }
+  #botoes-mapa.aberto #btn-camadas { order: -1; }
+  #botoes-mapa.aberto #btn-camadas::after { content: " ✕"; }
+  #cores-formas { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; }
+  #cores-formas .titulo-camadas { grid-column: 1 / -1; }
+  #botoes-mapa.aberto ~ #legendas { display: none; }
+  #botoes-zoom { left: 8px; bottom: 8px; }
+  #botoes-zoom button { width: 44px; height: 44px; }
+  /* a legenda é uma linha só, com as pontas ao lado da escala: abaixo do Sul,
+     sem encobrir os palpites do Sudeste */
+  #legendas { right: 8px; bottom: 8px; width: auto; }
+  .legenda:not([hidden]) { display: flex; align-items: center; gap: 6px; padding: 2px 7px; font-size: 12px; line-height: 16px; }
+  .legenda .grad, .legenda .tons { order: 1; width: 52px; height: 8px; margin: 0; }
+  .legenda .tons { grid-auto-rows: 3px; row-gap: 1px; height: auto; }
+  .legenda .pontas { display: contents; }
+  .legenda .pontas span:last-child { order: 2; }
+  .legenda:not(#legenda-estado) > b, #legenda-estado .pontas { display: none; }
+  #recentes-maratona { display: none; } /* o último acerto está na resposta e no mapa */
+}
+
+/* celular baixo: o mapa é menor, então a caixa também é (Formas fica a um
+   toque, dentro de Camadas) e a escala da legenda encurta */
+@media (max-width: 900px) and (max-height: 740px) {
+  body.jogo-ativo #botoes-mapa:not(.aberto) #btn-formas { display: none; }
+  body.jogo-ativo #botoes-mapa:not(.aberto) #btn-camadas { border-top: none; }
+  .legenda .grad, .legenda .tons { width: 28px; }
+}
+
+/* celular estreito: os atalhos do topo ficam só com o ícone, ao lado da marca */
+@media (max-width: 620px) {
+  .icone-topo, .rotulo-estreito { display: block; }
+  body[data-tela] .rotulo-topo, .rotulo-largo { display: none; }
+  .header-acoes .botao-sec { min-width: 42px; min-height: 44px; padding: 6px 9px; }
+  .outros-modos-links { max-width: calc(100vw - 28px); }
+  body[data-tela] .outros-modos-links { right: -90px; }
 }
 
 /* títulos que recebem foco por script (troca de tela): sem anel de foco */
@@ -1402,3 +1146,8 @@ button.carta-comp:focus-visible { outline: 2px solid rgba(245, 185, 66, .8); out
     scroll-behavior: auto !important;
   }
 }
+
+/* páginas com um botão de camada só (rios, bairros) */
+body:not([data-tela]) #botoes-mapa { width: auto; }
+body:not([data-tela]) #dica-zoom { left: auto; right: 0; }
+body:not([data-tela]) #botoes-mapa button { border-top: none; }

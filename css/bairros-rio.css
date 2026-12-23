@@ -1,20 +1,20 @@
-.bairro { fill: #e5ddcc; stroke: #ab9c80; stroke-width: .7; vector-effect: non-scaling-stroke; fill-rule: evenodd; }
+.bairro { fill: #fdf3cd; stroke: var(--tinta); stroke-opacity: .55; stroke-width: .7; vector-effect: non-scaling-stroke; fill-rule: evenodd; }
 #mapa.sem-tracos .bairro:not(.acertado):not(.faltante) { stroke: transparent; }
-.bairro.acertado { fill: var(--azul); stroke: #fff; }
-.bairro.recente { fill: #f0287e; }
-.bairro.faltante { fill: #f5c9bb; stroke: var(--vermelho); stroke-dasharray: 3 2; }
+.bairro.acertado { fill: #e4688f; stroke: #fff; stroke-opacity: 1; }
+.bairro.recente { fill: var(--tinta); }
+.bairro.faltante { fill: #fbe4e9; stroke-opacity: 1; stroke: var(--vermelho); stroke-dasharray: 3 2; }
 .bairro:focus { outline: none; stroke: #111; stroke-width: 3; }
 #lista-acertos { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
-.titulo-acertos { font-size: 13px; color: var(--texto-suave); }
-#recorde-atual { padding: 10px; border: 1px dashed var(--borda-forte); border-radius: 10px; font-size: 13px; }
-.fonte-bairros { font-size: 11px; }
-.fonte-bairros a { color: var(--info); }
+.titulo-acertos { font-size: 13px; color: var(--suave); }
+#recorde-atual { padding: 10px 0; border: 1px solid var(--fio); border-width: 1px 0; font-size: 13px; }
+.fonte-bairros { font-size: 13px; }
+.fonte-bairros a { color: var(--mar-escuro); }
 .relatorio summary { cursor: pointer; }
 .relatorio ul { padding-left: 20px; }
-.metrica-principal { color: var(--ouro-claro); font-weight: 700; }
-#placar-top10 { color: var(--ouro-claro); }
-#lista-acertos small { display: block; margin-top: 3px; color: var(--texto-suave); }
-#lista-acertos > div { padding: 7px 0; border-bottom: 1px solid var(--borda); }
-.nota-populacao { font-size: 11px; color: var(--texto-suave); line-height: 1.5; }
+.metrica-principal { color: var(--destaque); font-weight: 700; }
+#placar-top10 { color: var(--destaque); }
+#lista-acertos small { display: block; margin-top: 3px; color: var(--suave); }
+#lista-acertos > div { padding: 7px 0; border-bottom: 1px solid var(--fio); }
+.nota-populacao { font-size: 13px; color: var(--suave); line-height: 1.5; }
 .nota-populacao summary { cursor: pointer; }
 #tooltip { max-width: calc(100% - 24px); white-space: normal; }

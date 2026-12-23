@@ -98,6 +98,70 @@ var DADOS = (function () {
       : { status: "ambiguo", municipios: lista };
   }
 
+  // Distância de edição (inserir, apagar, trocar ou inverter letras vizinhas)
+  // entre a e b; devolve max + 1 assim que passa de max.
+  function distanciaEdicao(a, b, max) {
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    var antes = null, ant = [], i, j;
+    for (j = 0; j <= b.length; j++) ant.push(j);
+    for (i = 1; i <= a.length; i++) {
+      var linha = [i], menor = i;
+      for (j = 1; j <= b.length; j++) {
+        var v = Math.min(ant[j] + 1, linha[j - 1] + 1,
+          ant[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (antes && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+          v = Math.min(v, antes[j - 2] + 1);
+        }
+        linha.push(v);
+        if (v < menor) menor = v;
+      }
+      if (menor > max) return max + 1;
+      antes = ant;
+      ant = linha;
+    }
+    return ant[b.length];
+  }
+
+  // "Você quis dizer…?": os nomes mais parecidos com um palpite que não
+  // existe, só para erros de grafia. Uma letra errada a partir de 5 letras;
+  // duas a partir de 8, a menos que opcoes.estrito (modos em que lembrar o
+  // nome é o jogo). opcoes: {uf: só dessa UF, estrito, limite}.
+  // Retorna [{nome, uf}] — uf só quando identifica um município único ou
+  // quando o jogador a digitou.
+  function sugerir(texto, opcoes) {
+    opcoes = opcoes || {};
+    var partes = normalizar(texto).split(" ");
+    var ufDigitada = null;
+    var fim = partes[partes.length - 1];
+    if (partes.length >= 2 && fim.length === 2 && siglasUF.has(fim)) {
+      ufDigitada = fim.toUpperCase();
+      partes.pop();
+    }
+    var alvo = partes.join("");
+    if (alvo.length < 5) return [];
+    var max = !opcoes.estrito && alvo.length >= 8 ? 2 : 1;
+    var achados = [];
+    porChave.forEach(function (lista, chave) {
+      var d = distanciaEdicao(alvo, chave.replace(/ /g, ""), max);
+      if (d > max) return;
+      var muns = lista.filter(function (m) {
+        return (!opcoes.uf || m.uf === opcoes.uf) && (!ufDigitada || m.uf === ufDigitada);
+      });
+      if (muns.length === 0) return;
+      max = d; // daqui em diante só interessa quem é tão parecido quanto
+      achados.push({
+        d: d,
+        pop: Math.max.apply(null, muns.map(function (m) { return m.pop; })),
+        nome: muns[0].nome,
+        uf: ufDigitada || (lista.length === 1 ? muns[0].uf : null),
+      });
+    });
+    return achados.filter(function (s) { return s.d === max; })
+      .sort(function (a, b) { return b.pop - a.pop; })
+      .slice(0, opcoes.limite || 3)
+      .map(function (s) { return { nome: s.nome, uf: s.uf }; });
+  }
+
   return {
     municipios: municipios,
     porChave: porChave,
@@ -106,5 +170,6 @@ var DADOS = (function () {
     total: municipios.length,
     normalizar: normalizar,
     buscar: buscar,
+    sugerir: sugerir,
   };
 })();

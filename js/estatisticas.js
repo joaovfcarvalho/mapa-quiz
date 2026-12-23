@@ -39,12 +39,16 @@
   canvas.height = H;
   var ctx = canvas.getContext("2d");
 
-  // cor do ponto: nunca citada = tom neutro; citada = verde que escurece com
+  // o mapa político em tons claros, como o fundo das partidas (style.css)
+  var FUNDO_UF = ["#fbe4e9", "#fdf3cd", "#e2f1d8", "#fce0cc"];
+  var aneisUF = ATLAS.aneisPorUF(BRASIL_UF, muns);
+
+  // cor do ponto: nunca citada = ponto branco; citada = rosa que escurece com
   // o nº de partidas (satura em 5)
   function corPonto(n) {
-    if (n === 0) return "rgba(179, 168, 147, 0.55)";
+    if (n === 0) return "#ffffff";
     var t = Math.min(n - 1, 4) / 4;
-    var a = [58, 168, 106], b = [10, 74, 32];
+    var a = [228, 104, 143], b = [123, 29, 69];
     return "rgb(" + Math.round(a[0] + (b[0] - a[0]) * t) + "," +
       Math.round(a[1] + (b[1] - a[1]) * t) + "," +
       Math.round(a[2] + (b[2] - a[2]) * t) + ")";
@@ -52,10 +56,11 @@
 
   function desenhar() {
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = "#f3ede2";
-    ctx.strokeStyle = "#b8ab93";
-    ctx.lineWidth = 1;
-    BRASIL_UF.forEach(function (anel) {
+    ctx.strokeStyle = "#2c2340";
+    ctx.lineWidth = 1.3;
+    aneisUF.forEach(function (a) {
+      var anel = a.anel;
+      ctx.fillStyle = FUNDO_UF[ATLAS.COR_UF[a.uf]];
       ctx.beginPath();
       anel.forEach(function (p, i) {
         var x = proj.x(p[0]), y = proj.y(p[1]);
@@ -72,6 +77,9 @@
       ctx.beginPath();
       ctx.arc(proj.x(m.lng), proj.y(m.lat), 1.7, 0, 2 * Math.PI);
       ctx.fill();
+      ctx.strokeStyle = "rgba(44, 35, 64, .45)";
+      ctx.lineWidth = .7;
+      ctx.stroke();
     });
     muns.forEach(function (m) {
       var n = vezes(m);
@@ -116,13 +124,13 @@
       if (s.k) { dim.k++; if ((s.ka || 0) / s.k >= 0.5) dim.kBem++; }
     });
     $("dimensoes").innerHTML = "<h3>O que você sabe, por dimensão</h3>" +
-      "<div class='dim-linha'><span>🧠 Lembra o nome</span><b>" + fmtInt(dim.c) + "</b></div>" +
-      "<div class='dim-linha'><span>📍 Localiza no mapa</span><b>" + fmtInt(dim.lBem) +
+      "<div class='dim-linha'><span>Lembra o nome</span><b>" + fmtInt(dim.c) + "</b></div>" +
+      "<div class='dim-linha'><span>Localiza no mapa</span><b>" + fmtInt(dim.lBem) +
         "<small> de " + fmtInt(dim.l) + " perguntadas</small></b></div>" +
-      "<div class='dim-linha'><span>⚖️ Acerta o porte</span><b>" + fmtInt(dim.kBem) +
+      "<div class='dim-linha'><span>Acerta o porte</span><b>" + fmtInt(dim.kBem) +
         "<small> de " + fmtInt(dim.k) + " comparadas</small></b></div>" +
-      "<div class='dim-linha'><span>🕳️ Deixou passar</span><b>" + fmtInt(dim.f) + "</b></div>" +
-      "<div class='dim-linha'><span>💡 Só viu por dica</span><b>" + fmtInt(dim.d) + "</b></div>";
+      "<div class='dim-linha'><span>Deixou passar</span><b>" + fmtInt(dim.f) + "</b></div>" +
+      "<div class='dim-linha'><span>Só viu por dica</span><b>" + fmtInt(dim.d) + "</b></div>";
 
     // alvos que ficaram sem nome (o que treinar primeiro)
     var faltou = muns.filter(function (m) { return saber(m).f > 0; })
@@ -155,7 +163,7 @@
     var nunca = muns.filter(function (m) { return vezes(m) === 0; }).slice(0, 12);
     var alvo = $("lista-nunca");
     if (nunca.length === 0) {
-      alvo.innerHTML = "<h3>🏆 Você já citou todos os municípios!</h3>";
+      alvo.innerHTML = "<h3>Você já citou todos os municípios!</h3>";
     } else {
       alvo.innerHTML = "<h3>Maiores cidades que você nunca citou</h3><ol>" +
         nunca.map(function (m) {

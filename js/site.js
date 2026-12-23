@@ -192,7 +192,7 @@ var SITE = (function () {
         return "<a class='botao-sec' target='_blank' rel='noopener' href='" + l.url + "'>" + l.rotulo + "</a>";
       }).join("");
       m.innerHTML = "<div class='modal-caixa modal-apoio'>" +
-        "<div class='modal-topo'><h2>☕ Apoie o Mapa Quiz</h2>" +
+        "<div class='modal-topo'><h2>Apoie o Mapa Quiz</h2>" +
         "<button class='botao-sec' type='button' id='btn-fechar-apoio'>✕</button></div>" +
         "<p class='modal-nota'>O jogo é gratuito, sem cadastro e feito por uma pessoa só. " +
         "Se ele te divertiu, qualquer valor ajuda a pagar domínio e hospedagem — e a manter " +

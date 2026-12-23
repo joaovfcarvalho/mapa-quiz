@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="google-adsense-account" content="ca-pub-3843329468867244">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0e1b28">
+<meta name="theme-color" content="#a9dcf0">
 <title>Pontos cegos — Mapa Quiz</title>
 <meta name="description" content="O mapa dos municípios que você nunca citou no Mapa Quiz.">
 <link rel="canonical" href="https://mapaquiz.com.br/estatisticas.html">
@@ -15,17 +15,14 @@
 <meta property="og:image" content="https://mapaquiz.com.br/img/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/icone.svg" type="image/svg+xml">
-<link rel="stylesheet" href="fonts/sora.css">
+<link rel="stylesheet" href="fonts/atlas.css">
 <link rel="stylesheet" href="css/style.css">
 <style>
   /* ajustes específicos da página de estatísticas */
-  #painel { width: 340px; }
-
   #mapa-wrap {
     display: flex;
     align-items: stretch;
     justify-content: center;
-    padding: 12px;
   }
   .pilha { position: relative; flex: 1; min-width: 0; touch-action: manipulation; }
   .pilha canvas {
@@ -36,26 +33,26 @@
     object-fit: contain;
   }
 
-  #resumo .grande { font-size: 22px; font-weight: 700; color: var(--ouro-claro); }
+  #resumo .grande { font-size: 22px; font-weight: 700; color: var(--destaque); }
 
-  .linha-uf { display: flex; align-items: center; gap: 8px; font-size: 12px; margin-bottom: 3px; cursor: default; }
+  .linha-uf { display: flex; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 3px; cursor: default; }
   .linha-uf:hover { background: none; }
-  .linha-uf .sigla { width: 26px; font-weight: 650; color: var(--texto-suave); }
-  .linha-uf .trilho { flex: 1; height: 8px; border-radius: 4px; background: #1d2f42; overflow: hidden; }
-  .linha-uf .trilho div { height: 100%; background: linear-gradient(90deg, #2fbf71, #57d98a); }
-  .linha-uf .valor { width: 78px; text-align: right; font-variant-numeric: tabular-nums; color: var(--texto-suave); }
+  .linha-uf .sigla { width: 26px; font-weight: 650; color: var(--suave); }
+  .linha-uf .trilho { flex: 1; height: 8px; background: var(--trilho); overflow: hidden; }
+  .linha-uf .trilho div { height: 100%; background: var(--destaque); }
+  .linha-uf .valor { width: 78px; text-align: right; font-variant-numeric: tabular-nums; color: var(--suave); }
 
   #lista-nunca ol { margin: 6px 0 0; padding-left: 20px; }
   #lista-nunca li { margin-bottom: 2px; }
-  #lista-nunca .pop { color: var(--texto-suave); font-size: 12px; }
+  #lista-nunca .pop { color: var(--suave); font-size: 13px; }
 
   .dim-linha { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13px; margin-bottom: 3px; }
-  .dim-linha b { font-variant-numeric: tabular-nums; color: var(--ouro-claro); }
-  .dim-linha small { color: var(--texto-suave); font-weight: 400; }
+  .dim-linha b { font-variant-numeric: tabular-nums; color: var(--destaque); }
+  .dim-linha small { color: var(--suave); font-weight: 400; }
   #lista-faltou ol, #lista-local ol { margin: 6px 0 0; padding-left: 20px; }
   #lista-faltou li, #lista-local li { margin-bottom: 2px; }
-  #lista-faltou .pop, #lista-local .pop { color: var(--texto-suave); font-size: 12px; }
-  .legenda-linha { display: flex; align-items: center; gap: 6px; font-size: 12px; margin-top: 4px; }
+  #lista-faltou .pop, #lista-local .pop { color: var(--suave); font-size: 13px; }
+  .legenda-linha { display: flex; align-items: center; gap: 6px; font-size: 13px; margin-top: 4px; }
   .ponto-ex { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
 </style>
 </head>
@@ -69,15 +66,15 @@
     </span>
   </a>
   <nav class="header-acoes">
-    <a href="index.html" class="botao-sec" title="Voltar ao quiz de municípios">🗺️<span class="rotulo-topo"> Municípios</span></a>
+    <a href="index.html" class="botao-sec" title="Voltar ao quiz de municípios">Municípios</a>
     <details class="outros-modos">
-      <summary class="botao-sec">Outros modos <span aria-hidden="true">⌄</span></summary>
+      <summary class="botao-sec"><span>Outros mapas</span></summary>
       <div class="outros-modos-links">
-        <a href="rios.html">🌊 Rios do Brasil<small>Acenda os rios da nascente à foz</small></a>
-        <a href="bairros-rio.html">🏘️ Bairros do Rio<small>Descubra a cidade, bairro a bairro</small></a>
-        <a href="censo-areas.html">🧩 Censo 2022 por área de ponderação<small>Mapa da população e da densidade, 14.406 áreas</small></a>
-        <a href="censo-setores.html">🔬 Censo 2022 por setor censitário<small>O recorte mais fino do IBGE, 468 mil setores</small></a>
-        <a href="densidade.html">📍 Densidade de municípios<small>Quantos municípios há num raio de X km</small></a>
+        <a href="rios.html">Rios do Brasil<small>Acenda os rios da nascente à foz</small></a>
+        <a href="bairros-rio.html">Bairros do Rio<small>Descubra a cidade, bairro a bairro</small></a>
+        <a href="censo-areas.html">Censo 2022 por área de ponderação<small>Mapa da população e da densidade, 14.406 áreas</small></a>
+        <a href="censo-setores.html">Censo 2022 por setor censitário<small>O recorte mais fino do IBGE, 468 mil setores</small></a>
+        <a href="densidade.html">Densidade de municípios<small>Quantos municípios há num raio de X km</small></a>
       </div>
     </details>
   </nav>
@@ -96,9 +93,9 @@
 
     <div class="bloco">
       <h3>Legenda</h3>
-      <div class="legenda-linha"><span class="ponto-ex" style="background:#b3a893"></span> nunca citada</div>
-      <div class="legenda-linha"><span class="ponto-ex" style="background:#3aa86a"></span> citada em 1 partida</div>
-      <div class="legenda-linha"><span class="ponto-ex" style="background:#0a4a20"></span> citada em 5+ partidas</div>
+      <div class="legenda-linha"><span class="ponto-ex" style="background:#fff;border:1.5px solid #2c2340"></span> nunca citada</div>
+      <div class="legenda-linha"><span class="ponto-ex" style="background:#e4688f"></span> citada em 1 partida</div>
+      <div class="legenda-linha"><span class="ponto-ex" style="background:#7b1d45"></span> citada em 5+ partidas</div>
     </div>
 
     <div class="bloco" id="dimensoes"></div>
@@ -111,7 +108,7 @@
 
     <div class="bloco" id="lista-ufs"><h3>Cobertura por UF</h3><div id="barras-uf"></div></div>
 
-    <button id="btn-zerar" class="botao-sec" type="button">🗑 Zerar as estatísticas</button>
+    <button id="btn-zerar" class="botao-sec" type="button">Zerar as estatísticas</button>
   </aside>
 
   <div id="mapa-wrap">
@@ -127,6 +124,7 @@
 <script src="data/municipios.js"></script>
 <script src="data/brasil_uf.js"></script>
 <script src="js/geo.js"></script>
+<script src="js/atlas.js"></script>
 <script src="js/dados.js"></script>
 <script src="js/conhecimento.js"></script>
 <script src="js/estatisticas.js"></script>

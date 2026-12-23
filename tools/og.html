@@ -1,32 +1,26 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <title>og</title>
-<link rel="stylesheet" href="../fonts/sora.css">
+<link rel="stylesheet" href="../fonts/atlas.css">
 <style>
   html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
-  body {
-    font-family: "Sora", system-ui, sans-serif; color: #e8eff5;
-    background: radial-gradient(90% 120% at 85% 50%, #1c2f42 0%, #0e1b28 55%, #0b141d 100%);
-    position: relative;
-  }
-  #mapa { position: absolute; right: 40px; top: 30px; height: 570px; }
-  .texto { position: absolute; left: 72px; top: 0; height: 630px; display: flex; flex-direction: column; justify-content: center; gap: 18px; width: 560px; }
-  .marca { display: flex; align-items: center; gap: 16px; }
-  .marca img { width: 64px; height: 64px; border-radius: 16px; }
-  .marca b { font-size: 52px; font-weight: 800; letter-spacing: -.02em; }
-  h2 { margin: 6px 0 0; font-size: 34px; font-weight: 600; line-height: 1.25; color: #ffffff; }
-  h2 span { color: #f5b942; }
-  p { margin: 0; font-size: 20px; line-height: 1.45; color: #93a7ba; }
-  .url { margin-top: 14px; display: inline-flex; align-items: center; gap: 10px; padding: 12px 20px; border-radius: 999px; background: rgba(245,185,66,.14); border: 1px solid rgba(245,185,66,.5); color: #ffd479; font-size: 22px; font-weight: 600; width: max-content; }
+  body { position: relative; font-family: "Libre Franklin", sans-serif; color: #2c2340; background: #a9dcf0; }
+  #mapa { position: absolute; right: 30px; top: 24px; height: 582px; overflow: visible; }
+  .texto { position: absolute; left: 60px; top: 60px; width: 470px; }
+  h1 { margin: 0; font-size: 84px; font-weight: 700; line-height: 1; letter-spacing: -.035em; }
+  h2 { margin: 22px 0 0; font-size: 31px; font-weight: 500; line-height: 1.25; }
+  .url { position: absolute; left: 60px; bottom: 60px; padding: 14px 24px; background: #7b2d5b; color: #fff; font-size: 27px; font-weight: 600; }
+  .moldura { position: absolute; inset: 14px; border: 3px solid #2c2340; box-shadow: 0 0 0 20px #fff; }
 </style></head>
 <body>
 <svg id="mapa" viewBox="0 0 1000 1000"></svg>
 <div class="texto">
-  <div class="marca"><img src="../img/icone.svg" alt=""><b>Mapa Quiz</b></div>
-  <h2>Quantos dos <span>5.571 municípios</span> do Brasil você conhece?</h2>
-  <p>Doze modos de jogo sobre o mapa, um Desafio do dia e recordes para bater. Grátis, sem cadastro.</p>
-  <div class="url">🗺️ mapaquiz.com.br</div>
+  <h1>Mapa Quiz</h1>
+  <h2>Quantos dos 5.571 municípios do Brasil você conhece?</h2>
 </div>
+<div class="url">mapaquiz.com.br</div>
+<div class="moldura"></div>
+<script src="../js/atlas.js"></script>
 <script src="../data/brasil_uf.js"></script>
 <script src="../data/municipios.js"></script>
 <script>
@@ -40,31 +34,23 @@
   function X(lng) { return ox + (lng * K - xmin) * esc; }
   function Y(lat) { return oy + (-lat - ymin) * esc; }
   var svg = document.getElementById("mapa");
-  var d = BRASIL_UF.map(function (a) {
-    return "M" + a.map(function (p) { return X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1); }).join("L") + "Z";
-  }).join("");
   var ns = "http://www.w3.org/2000/svg";
-  var path = document.createElementNS(ns, "path");
-  path.setAttribute("d", d);
-  path.setAttribute("fill", "#16273a");
-  path.setAttribute("stroke", "#4b6a8a");
-  path.setAttribute("stroke-width", "1.2");
-  svg.appendChild(path);
-  // pontos coloridos por população (mesma escala do jogo)
-  function cor(pop) {
-    var t = Math.max(0, Math.min(1, (Math.log10(Math.max(pop, 1000)) - 3) / 4));
-    var a = [245, 208, 76], b = [238, 108, 47], c = [122, 16, 32];
-    var p = t < .5 ? [a, b, t * 2] : [b, c, (t - .5) * 2];
-    return "rgb(" + p[0].map(function (v, i) { return Math.round(v + (p[1][i] - v) * p[2]); }).join(",") + ")";
+  var CORES = ["#f6c9d3", "#fbe38e", "#bfe0a8", "#f7b98a"]; // .uf-cor-0 a 3 no style.css
+  var muns = MUNICIPIOS.map(function (m) { return { uf: m[2], lat: m[3], lng: m[4] }; });
+  var aneis = ATLAS.aneisPorUF(BRASIL_UF, muns).map(function (a) {
+    return { uf: a.uf, d: "M" + a.anel.map(function (p) { return X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1); }).join("L") + "Z" };
+  });
+  function traco(attrs) {
+    var p = document.createElementNS(ns, "path");
+    for (var k in attrs) p.setAttribute(k, attrs[k]);
+    p.setAttribute("stroke-linejoin", "round");
+    svg.appendChild(p);
   }
-  MUNICIPIOS.slice().reverse().forEach(function (m) {
-    var c = document.createElementNS(ns, "circle");
-    c.setAttribute("cx", X(m[4]).toFixed(1)); c.setAttribute("cy", Y(m[3]).toFixed(1));
-    var r = m[5] > 1000000 ? 7 : m[5] > 300000 ? 4.5 : m[5] > 100000 ? 3 : 1.6;
-    c.setAttribute("r", r);
-    c.setAttribute("fill", cor(m[5]));
-    c.setAttribute("opacity", m[5] > 100000 ? .95 : .55);
-    svg.appendChild(c);
+  var costa = aneis.map(function (a) { return a.d; }).join("");
+  traco({ d: costa, fill: "none", stroke: "#fff", "stroke-opacity": .35, "stroke-width": 28 });
+  traco({ d: costa, fill: "none", stroke: "#fff", "stroke-opacity": .5, "stroke-width": 13 });
+  aneis.forEach(function (a) {
+    traco({ d: a.d, fill: CORES[ATLAS.COR_UF[a.uf]], stroke: "#2c2340", "stroke-width": 1.8 });
   });
 </script>
 </body></html>

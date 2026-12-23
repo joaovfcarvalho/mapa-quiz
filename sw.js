@@ -12,7 +12,7 @@
 //
 // Ao mudar o formato de algum arquivo de dados, suba a VERSAO: a instalação
 // nova baixa o pacote inicial inteiro e apaga os caches antigos.
-var VERSAO = "v1";
+var VERSAO = "v2";
 var CACHE = "mapaquiz-" + VERSAO;
 
 // o que o index.html carrega na abertura
@@ -21,8 +21,9 @@ var PACOTE = [
   "index.html",
   "manifest.webmanifest",
   "css/style.css",
-  "fonts/sora.css",
-  "fonts/sora-latin.woff2",
+  "fonts/atlas.css",
+  "fonts/libre-franklin-latin.woff2",
+  "fonts/libre-caslon-italico-latin.woff2",
   "img/icone.svg",
   "img/icone-192.png",
   "js/config.js",
@@ -31,6 +32,7 @@ var PACOTE = [
   "data/brasil_uf.js",
   "js/geo.js",
   "js/dados.js",
+  "js/atlas.js",
   "js/recordes.js",
   "js/conhecimento.js",
   "js/conta.js",
