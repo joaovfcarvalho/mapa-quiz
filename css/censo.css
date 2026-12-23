@@ -1,22 +1,19 @@
 /* Páginas dos mapas do Censo 2022 (áreas de ponderação e setores censitários).
    O que é comum ao site — painel, blocos, botões, tooltip — vem de style.css. */
 
-#painel { width: 350px; }
 
 #mapa-wrap {
   flex: 1;
   min-width: 0;
   display: flex;
-  padding: 10px;
+  margin-right: 0;
 }
 .pilha {
   position: relative;
   flex: 1;
   min-width: 0;
-  border-radius: 12px;
   overflow: hidden;
-  border: 1px solid var(--borda);
-  background: #f7f6f3;
+  background: var(--mar);
 }
 .pilha canvas {
   display: block;
@@ -29,9 +26,8 @@
 #pintando, #dica-3d {
   position: absolute;
   padding: 5px 11px;
-  border-radius: 8px;
-  font-size: 12px;
-  background: rgba(13, 24, 36, .82);
+  font-size: 13px;
+  background: var(--tinta);
   color: #fff;
   pointer-events: none;
 }
@@ -45,20 +41,19 @@
   place-content: center;
   gap: 10px;
   justify-items: center;
-  background: rgba(11, 20, 29, .90);
-  color: var(--texto);
+  background: #a9dcf0e6;
+  color: var(--tinta);
   font-size: 13.5px;
 }
 #barra-fora {
   width: 280px;
   height: 6px;
-  border-radius: 3px;
-  background: var(--painel-3);
+  background: var(--papel-2);
   overflow: hidden;
 }
 /* nada carregou: o aviso fica no lugar do "Carregando…" */
 #carregando.erro #barra-fora { display: none; }
-#carregando.erro #carregando-texto { max-width: 320px; text-align: center; line-height: 1.5; color: #ffb4a8; }
+#carregando.erro #carregando-texto { max-width: 320px; text-align: center; line-height: 1.5; color: var(--ruim); }
 
 /* falha parcial: fica até o usuário tentar de novo */
 #aviso-falhas {
@@ -72,19 +67,18 @@
   gap: 10px;
   max-width: calc(100% - 24px);
   padding: 7px 8px 7px 12px;
-  border-radius: 10px;
-  background: rgba(120, 28, 20, .92);
+  background: var(--ruim);
   color: #fff;
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.4;
 }
 #aviso-falhas[hidden] { display: none; }
-#aviso-falhas .botao-sec { flex-shrink: 0; font-size: 12px; padding: 6px 10px; }
+#aviso-falhas .botao-sec { flex-shrink: 0; font-size: 13px; padding: 6px 10px; }
 
 #barra-progresso {
   height: 100%;
   width: 0;
-  background: var(--ouro);
+  background: var(--destaque);
   transition: width .2s;
 }
 
@@ -93,17 +87,16 @@
   width: 100%;
   height: 14px;
   display: block;
-  border-radius: 3px;
 }
 #legenda-ticks {
   display: flex;
   justify-content: space-between;
   margin-top: 3px;
-  font-size: 11px;
-  color: var(--texto-suave);
+  font-size: 13px;
+  color: var(--suave);
   font-variant-numeric: tabular-nums;
 }
-#legenda-vazio { font-size: 11px; color: var(--texto-suave); margin-top: 3px; }
+#legenda-vazio { font-size: 13px; color: var(--suave); margin-top: 3px; }
 
 /* ---------- controles ---------- */
 .escolhas { display: flex; gap: 6px; }
@@ -114,27 +107,24 @@
   justify-content: center;
   gap: 6px;
   padding: 7px 4px;
-  border: 1px solid var(--borda);
-  border-radius: 9px;
-  background: #0d1824;
+  border: 1.5px solid var(--tinta);
+  background: var(--papel);
   cursor: pointer;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 550 !important;
-  color: var(--texto) !important;
+  color: var(--tinta) !important;
 }
 .escolhas label:has(input:checked) {
-  border-color: var(--ouro);
-  background: rgba(245, 185, 66, .12);
-  color: var(--ouro-claro) !important;
+  background: var(--amarelo);
 }
-.escolhas input { width: 14px !important; height: 14px; padding: 0 !important; accent-color: var(--ouro); }
+.escolhas input { width: 14px !important; min-height: 0 !important; height: 14px; padding: 0 !important; accent-color: var(--destaque); }
 
 #controles-3d { display: flex; flex-direction: column; gap: 10px; }
 .linha-controle { display: flex; gap: 8px; align-items: center; }
 .linha-controle input[type="range"] {
   flex: 1;
   padding: 0 !important;
-  accent-color: var(--ouro);
+  accent-color: var(--destaque);
   border: none !important;
   background: none !important;
 }
@@ -142,30 +132,23 @@
   width: 42px;
   text-align: right;
   font-variant-numeric: tabular-nums;
-  font-size: 12.5px;
-  color: var(--texto-suave);
+  font-size: 13px;
+  color: var(--suave);
 }
 #linha-botoes { display: flex; gap: 6px; }
-#linha-botoes .botao-sec { flex: 1; font-size: 12.5px; padding: 8px 6px; }
+#linha-botoes .botao-sec { flex: 1; font-size: 13px; padding: 8px 6px; }
 
 /* modo leve: um estado por vez */
 #bloco-ufs { display: flex; flex-direction: column; gap: 8px; }
 #bloco-ufs[hidden] { display: none; }
-#bloco-ufs label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 650; color: var(--texto-suave); }
+#bloco-ufs label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 650; color: var(--suave); }
 #bloco-ufs select {
   flex: 1;
   min-width: 0;
-  padding: 8px 10px;
-  font: inherit;
-  font-size: 14px;
-  border: 1px solid var(--borda);
-  border-radius: 10px;
-  color: var(--texto);
-  background: #0d1824;
 }
-#bloco-ufs .botao-sec { font-size: 12.5px; padding: 8px 10px; }
+#bloco-ufs .botao-sec { font-size: 13px; padding: 8px 10px; }
 
-#busca-resultado { font-size: 12px; color: var(--texto-suave); min-height: 16px; }
+#busca-resultado { font-size: 13px; color: var(--suave); min-height: 16px; }
 
 /* ---------- blocos de números ---------- */
 .bloco dl {
@@ -175,42 +158,41 @@
   gap: 2px 10px;
   font-variant-numeric: tabular-nums;
 }
-.bloco dt { color: var(--texto-suave); font-size: 12.5px; }
+.bloco dt { color: var(--suave); font-size: 13px; }
 .bloco dd { margin: 0; text-align: right; font-weight: 600; }
 .bloco .destaque {
   margin: 9px 0 0;
   padding-top: 9px;
-  border-top: 1px solid var(--borda);
-  font-size: 12.5px;
-  color: var(--texto-suave);
+  border-top: 1px solid var(--fio);
+  font-size: 13px;
+  color: var(--suave);
   line-height: 1.5;
 }
-.bloco .destaque b { color: var(--ouro-claro); }
-#detalhe h3 { text-transform: none; letter-spacing: 0; font-size: 14px; color: var(--texto); }
-#detalhe .sub { margin: 0 0 8px; font-size: 12px; color: var(--texto-suave); }
+.bloco .destaque b { color: var(--destaque); }
+#detalhe h3 { text-transform: none; letter-spacing: 0; font-size: 14px; color: var(--tinta); }
+#detalhe .sub { margin: 0 0 8px; font-size: 13px; color: var(--suave); }
 #detalhe button { margin-top: 10px; width: 100%; }
 
 /* ---------- ranking ---------- */
-#ranking { list-style: none; margin: 0; padding: 0; font-size: 12.5px; }
+#ranking { list-style: none; margin: 0; padding: 0; font-size: 13px; }
 #ranking li {
   display: flex;
   align-items: baseline;
   gap: 8px;
   padding: 4px 6px;
-  border-radius: 7px;
   cursor: pointer;
 }
-#ranking li:hover { background: var(--painel-3); }
-#ranking .pos { width: 16px; color: var(--texto-suave); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+#ranking li:hover { background: var(--papel-2); }
+#ranking .pos { width: 16px; color: var(--suave); font-variant-numeric: tabular-nums; flex-shrink: 0; }
 #ranking .nome { flex: 1; min-width: 0; overflow: hidden; }
-#ranking .nome small { display: block; color: var(--texto-suave); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#ranking .nome small { display: block; color: var(--suave); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #ranking .valor { font-variant-numeric: tabular-nums; font-weight: 600; flex-shrink: 0; }
 
-#tooltip .sub { color: #b9c7d4; font-size: 11px; }
-#tooltip .val { color: #ffd479; font-size: 11.5px; margin-top: 1px; }
+#tooltip .sub { color: #d9d3e4; font-size: 13px; }
+#tooltip .val { color: var(--amarelo); font-size: 13px; margin-top: 1px; }
 
-.fonte-nota { font-size: 11.5px; color: var(--texto-suave); line-height: 1.5; margin: 0; }
-.fonte-nota a { color: var(--info); }
+.fonte-nota { font-size: 13px; color: var(--suave); line-height: 1.5; margin: 0; }
+.fonte-nota a { color: var(--mar-escuro); }
 
 @media (max-width: 900px) {
   #painel { width: 100%; }
@@ -218,3 +200,4 @@
   /* 16 px: o iOS não dá zoom na página ao focar o campo */
   #bloco-ufs select { font-size: 16px; }
 }
+#legenda-vazio i { display: inline-block; width: 13px; height: 13px; margin-right: 6px; vertical-align: -2px; background: #fff; border: 1.5px solid var(--tinta); }

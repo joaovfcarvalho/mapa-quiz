@@ -1,6 +1,6 @@
 "use strict";
 // Tutorial guiado: um holofote sobre cada parte da tela com um cartão de
-// explicação. Abre sozinho na primeira visita e pelo botão ❔ do topo.
+// explicação. Abre sozinho na primeira visita e pelo botão Como jogar, no topo.
 var TUTORIAL = (function () {
   var LS_VISTO = "mapaquiz.tutorial.v1";
   var $ = function (id) { return document.getElementById(id); };
@@ -22,21 +22,21 @@ var TUTORIAL = (function () {
         "<b>Maior ou menor?</b> também compara área, PIB e densidade.",
     },
     {
-      alvo: "#btn-explorar",
+      alvo: "#catalogo",
       titulo: "Treze jeitos de jogar",
       texto: "Cubra o mapa com círculos, cite as maiores cidades, viaje por divisas " +
         "municipais, ache o município secreto… Cada modo abre com uma configuração " +
-        "recomendada e um botão ▶; <b>⚙ Personalizar</b> mostra as opções. Não conhece " +
+        "recomendada, pronta para jogar; <b>Personalizar</b> mostra as opções. Não conhece " +
         "muitas cidades ainda? O <b>Modo estudo</b> abre o mapa todo revelado.",
     },
     {
       alvo: "#botoes-mapa",
-      titulo: "Os três botões do mapa",
-      texto: "<b>🛰️ Satélite</b> troca o fundo de papel pela imagem real da NASA. " +
-        "<b>● Pontos</b> esconde os municípios que você ainda não descobriu (mais difícil). " +
-        "<b>⬡ Formas</b> pinta o <i>território inteiro</i> de cada acerto, não só a sede — " +
-        "fica lindo na Mancha e no Caminho (e libera o <b>✦ Alta definição</b>, para quem dá zoom). " +
-        "Todos ficam ligados entre partidas.",
+      titulo: "As camadas do mapa",
+      texto: "Durante a partida, a caixa <b>Camadas</b> muda o que o mapa mostra. " +
+        "<b>Formas</b> pinta o <i>território inteiro</i> de cada acerto com a cor do estado " +
+        "(ou da população) — é o jeito mais bonito de ver o Brasil se preenchendo. " +
+        "<b>Pontos</b> mostra ou esconde os municípios que você ainda não descobriu e " +
+        "<b>Satélite</b> troca o atlas pela imagem da NASA. Tudo fica ligado entre partidas.",
     },
     {
       alvo: "#botoes-zoom",
@@ -52,15 +52,15 @@ var TUTORIAL = (function () {
       texto: "Acentos, maiúsculas e hífens não importam: <code>sao jose dos campos</code> " +
         "vale. Se houver mais de um município com o mesmo nome, acrescente a UF: " +
         "<code>Bom Jesus, RS</code>. Aperte Enter para chutar. Nos modos com alvo, o " +
-        "botão 💡 dá pistas — mas cada dica tem um custo no resultado.",
+        "botão Dica dá pistas — mas cada dica tem um custo no resultado.",
     },
     {
       alvo: "#btn-recordes",
       titulo: "Seus recordes ficam com você",
       texto: "Cada configuração de jogo tem o próprio recorde, salvo neste navegador. " +
-        "Em 🏆 Recordes você <b>entra com Google</b> para sincronizar tudo entre celular e " +
-        "computador (ou exporta um backup). 📊 Pontos cegos mostra o mapa do que você " +
-        "nunca citou. E este tutorial volta pelo botão ❔ no topo.",
+        "Em <b>Recordes</b> você <b>entra com Google</b> para sincronizar tudo entre celular e " +
+        "computador (ou exporta um backup). <b>Pontos cegos</b> mostra o mapa do que você " +
+        "nunca citou. E este tutorial volta pelo botão Como jogar, no topo.",
     },
   ];
 
