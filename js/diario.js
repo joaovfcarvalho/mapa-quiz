@@ -84,7 +84,36 @@ var DIARIO = (function () {
     return POOL_IDS[Math.floor(r() * POOL_IDS.length)];
   }
 
+  // Estatísticas do histórico ({"2026-09-01": registro, ...}): dias jogados
+  // até o fim, vitórias, maior sequência de vitórias e em quantos palpites
+  // (dicas inclusas) saiu cada vitória.
+  var FAIXAS = [[1, 3], [4, 6], [7, 9], [10, 12], [13, Infinity]];
+  function faixaDe(res) {
+    var total = (res.dists || []).length + (res.dicas || 0);
+    for (var i = 0; i < FAIXAS.length; i++) if (total <= FAIXAS[i][1]) return i;
+  }
+  function estatisticas(dias) {
+    var r = { jogados: 0, vitorias: 0, melhorSequencia: 0, faixas: FAIXAS.map(function () { return 0; }) };
+    var seq = 0, ultimo = null;
+    Object.keys(dias).sort().forEach(function (chave) {
+      var d = dias[chave];
+      if (!d || d.emAndamento) return;
+      r.jogados++;
+      if (!d.venceu) return;
+      r.vitorias++;
+      r.faixas[faixaDe(d)]++;
+      var dia = Date.parse(chave + "T00:00:00Z") / DIA_MS;
+      seq = ultimo !== null && dia === ultimo + 1 ? seq + 1 : 1;
+      ultimo = dia;
+      if (seq > r.melhorSequencia) r.melhorSequencia = seq;
+    });
+    return r;
+  }
+
   return {
+    FAIXAS: FAIXAS,
+    faixaDe: faixaDe,
+    estatisticas: estatisticas,
     EPOCA: EPOCA,
     POOL_IDS: POOL_IDS,
     pad2: pad2,

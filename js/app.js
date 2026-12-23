@@ -33,10 +33,34 @@
     svg.setAttribute("viewBox", vb.x + " " + vb.y + " " + vb.w + " " + vb.h);
     // fração do mapa visível — o CSS multiplica traços, pontos e letras por
     // esse fator para que fiquem sempre com o mesmo tamanho na tela
-    svg.style.setProperty("--zoom", (vb.w / vbBase.w).toFixed(4));
+    var zoom = vb.w / vbBase.w;
+    svg.style.setProperty("--zoom", zoom.toFixed(4));
+    svg.style.setProperty("--marca", (zoom * ajusteMarca).toFixed(4));
+    svg.style.setProperty("--letra", (zoom * ajusteLetra).toFixed(4));
     atualizarRotulosFaixas();
   }
+  // Em tela pequena o mapa inteiro encolhe e as marcas da partida (pontos e
+  // nomes) sumiriam junto: aqui elas são ampliadas até um tamanho legível.
+  // Quem marca poucos municípios amplia tudo; quem marca muitos amplia menos,
+  // para os pontos não virarem um borrão.
+  var ajusteMarca = 1, ajusteLetra = 1;
+  var POUCAS_MARCAS = { ondestou: 1, clique: 1, caminho: 1, cerco: 1, ponte: 1, maiormenor: 1 };
+  var ESCALA_LEGIVEL = 1.15; // px na tela por unidade do mapa
+  function ajustarMarcas() {
+    var rect = svg.getBoundingClientRect();
+    var escala = Math.min(rect.width / vbBase.w, rect.height / vbBase.h);
+    var total = escala > 0 && window.matchMedia("(max-width: 900px)").matches
+      ? Math.max(1, ESCALA_LEGIVEL / escala) : 1;
+    var parcial = Math.min(total, 1.6);
+    // na maratona e no estudo os pontos são milhares, e só o último tem nome
+    var milhares = jogoModo === "maratona" || jogoModo === "estudo";
+    ajusteMarca = POUCAS_MARCAS[jogoModo] ? total : milhares ? 1 : parcial;
+    ajusteLetra = POUCAS_MARCAS[jogoModo] || milhares ? total : parcial;
+    aplicarViewBox();
+  }
   aplicarViewBox();
+  if (window.ResizeObserver) new ResizeObserver(ajustarMarcas).observe(svg);
+  else window.addEventListener("resize", ajustarMarcas);
 
   // O <svg> estica para preencher o painel, mas o conteúdo do viewBox é
   // encaixado com escala uniforme e centralizado (preserveAspectRatio padrão,
@@ -621,8 +645,26 @@
       emojisDiario(res) + " " + (res.venceu
         ? total + (total === 1 ? " palpite" : " palpites")
         : "não achei") +
-      (seq > 1 ? "\n🔥 " + seq + " dias seguidos" : "") +
-      "\n" + SITE.dominio.replace(/^https?:\/\//, "").replace(/\/$/, "");
+      (seq > 1 ? "\n🔥 " + seq + " dias seguidos" : "");
+  }
+  // os números de todos os seus desafios do dia; a faixa de hoje em destaque
+  function estatisticasDiario(dados, resHoje) {
+    var e = DIARIO.estatisticas(dados.dias);
+    var maior = Math.max.apply(null, e.faixas.concat(1));
+    var faixaHoje = resHoje.venceu ? DIARIO.faixaDe(resHoje) : -1;
+    function numero(v, rotulo) { return "<div><b>" + v + "</b><small>" + rotulo + "</small></div>"; }
+    return "<div class='diario-numeros'>" +
+      numero(e.jogados, e.jogados === 1 ? "jogado" : "jogados") +
+      numero(fmtPct(e.jogados ? e.vitorias / e.jogados : 0), "de acerto") +
+      numero(e.melhorSequencia, "melhor sequência") + "</div>" +
+      (e.vitorias === 0 ? "" :
+        "<div class='diario-faixas'><div class='diario-faixas-titulo'>Palpites até achar</div>" +
+        e.faixas.map(function (n, i) {
+          var f = DIARIO.FAIXAS[i];
+          return "<div class='diario-faixa" + (i === faixaHoje ? " hoje" : "") + "'><span>" +
+            (f[1] === Infinity ? f[0] + "+" : f[0] + "–" + f[1]) + "</span><i style='width:" +
+            Math.round(70 * n / maior) + "%'></i><b>" + n + "</b></div>";
+        }).join("") + "</div>");
   }
   function tempoAteAmanha() {
     var seg = DIARIO.segundosAteAmanha();
@@ -1258,6 +1300,7 @@
     // no Cerco os vizinhos valem de qualquer UF — nada some do mapa
     aplicarRegiao(jogoModo === "cerco" ? null : jogo.cfg.uf || null);
     enquadrarUniverso(jogo);
+    ajustarMarcas();
 
     CONHECIMENTO.novaPartida();
     dicasUsadas = 0;
@@ -1567,6 +1610,47 @@
     $("feedback").className = classe || "";
   }
 
+  // Nome que não existe: se parece erro de grafia, oferece o nome certo num
+  // botão que já faz o palpite. Onde lembrar o nome é o próprio jogo, só
+  // vale uma letra errada e uma sugestão, para não virar dica.
+  var GRAFIA_TOLERANTE = { dist: 1, pop: 1, ondestou: 1, estudo: 1 };
+  function feedbackNaoEncontrado(r) {
+    if (r.ufErrada) {
+      feedback("Esse município existe, mas não nessa UF.", "erro");
+      return;
+    }
+    var tolerante = !!GRAFIA_TOLERANTE[jogoModo];
+    var sugestoes = DADOS.sugerir($("input-palpite").value, {
+      // no Cerco os vizinhos valem de qualquer UF
+      uf: jogoModo === "cerco" ? null : jogo.cfg.uf,
+      estrito: !tolerante,
+      limite: tolerante ? 3 : 1,
+    });
+    if (sugestoes.length === 0) {
+      feedback("Não encontrei nenhum município com esse nome.", "erro");
+      return;
+    }
+    feedback("Não encontrei esse nome. Você quis dizer ", "erro");
+    sugestoes.forEach(function (s, i) {
+      var nome = s.nome + (s.uf ? ", " + s.uf : "");
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "sugestao";
+      btn.textContent = nome;
+      // como no OK: não rouba o foco do campo (nem fecha o teclado)
+      btn.addEventListener("pointerdown", function (ev) { ev.preventDefault(); });
+      btn.addEventListener("click", function () {
+        if (!jogo || jogo.encerrado) return;
+        $("input-palpite").value = nome;
+        palpitar();
+        if (jogo && !jogo.encerrado) $("input-palpite").focus();
+      });
+      if (i > 0) $("feedback").appendChild(document.createTextNode(i === sugestoes.length - 1 ? " ou " : ", "));
+      $("feedback").appendChild(btn);
+    });
+    $("feedback").appendChild(document.createTextNode("?"));
+  }
+
   // ---------------- palpites ----------------
   function palpitar() {
     if (!jogo || jogo.encerrado) return;
@@ -1584,9 +1668,7 @@
     var res = DADOS.buscar(texto);
     if (res.status === "vazio") return;
     if (res.status === "nao_encontrado") {
-      feedback(res.ufErrada
-        ? "Esse município existe, mas não nessa UF."
-        : "Não encontrei nenhum município com esse nome.", "erro");
+      feedbackNaoEncontrado(res);
       return;
     }
     var muns = res.municipios;
@@ -1670,9 +1752,7 @@
     var r = jogo.palpitar(texto);
     if (r.tipo === "vazio") return;
     if (r.tipo === "nao_encontrado") {
-      feedback(r.ufErrada
-        ? "Esse município existe, mas não nessa UF."
-        : "Não encontrei nenhum município com esse nome.", "erro");
+      feedbackNaoEncontrado(r);
       return;
     }
     if (r.tipo === "fora_regiao") {
@@ -1791,9 +1871,7 @@
     var r = munRefeito ? palpitarOndePorMun(munRefeito) : jogo.palpitar(texto);
     if (r.tipo === "vazio") return;
     if (r.tipo === "nao_encontrado") {
-      feedback(r.ufErrada
-        ? "Esse município existe, mas não nessa UF."
-        : "Não encontrei nenhum município com esse nome.", "erro");
+      feedbackNaoEncontrado(r);
       return;
     }
     if (r.tipo === "fora_regiao") {
@@ -1867,13 +1945,9 @@
       return;
     }
     if (r.tipo === "nao_encontrado") {
-      feedback(r.ufErrada
-        ? "Esse município existe, mas não nessa UF."
-        : jogo.cfg.prefixo
-        ? "Nenhum município da região começa com esse prefixo."
-        : jogo.cfg.palavra
-        ? "Nenhum município da região tem essa palavra no nome."
-        : "Não encontrei nenhum município com esse nome.", "erro");
+      if (jogo.cfg.prefixo && !r.ufErrada) feedback("Nenhum município da região começa com esse prefixo.", "erro");
+      else if (jogo.cfg.palavra && !r.ufErrada) feedback("Nenhum município da região tem essa palavra no nome.", "erro");
+      else feedbackNaoEncontrado(r);
       return;
     }
     if (r.tipo === "fora_regiao") {
@@ -2410,9 +2484,7 @@
     var res = DADOS.buscar(texto);
     if (res.status === "vazio") return;
     if (res.status === "nao_encontrado") {
-      feedback(res.ufErrada
-        ? "Esse município existe, mas não nessa UF."
-        : "Não encontrei nenhum município com esse nome.", "erro");
+      feedbackNaoEncontrado(res);
       return;
     }
     var cand = res.municipios;
@@ -2557,9 +2629,7 @@
   function feedbackDivisas(r) {
     if (r.tipo === "vazio" || r.tipo === "encerrado") return true;
     if (r.tipo === "nao_encontrado") {
-      feedback(r.ufErrada
-        ? "Esse município existe, mas não nessa UF."
-        : "Não encontrei nenhum município com esse nome.", "erro");
+      feedbackNaoEncontrado(r);
       return true;
     }
     if (r.tipo === "fora_regiao") {
@@ -3160,8 +3230,17 @@
         "<div class='diario-emojis'>" + emojisDiario(resD) + "</div>" +
         "<div class='diario-seq'>" + (seq > 0 ? "🔥 <b>" + seq + (seq === 1 ? " dia seguido" : " dias seguidos") + "</b> · " : "") +
         "próximo desafio em <span id='diario-relogio'>" + tempoAteAmanha() + "</span></div>" +
-        relatorioFinal(faltantes);
-      ultimoResultado = { texto: textoDiario(diarioAtual.n, resD, seq), url: null };
+        relatorioFinal(faltantes) + estatisticasDiario(dadosD, resD);
+      $("linha-palpite").hidden = true; // hoje não há mais palpites a dar
+      var secretoD = diarioAtual.secreto;
+      seguinteSugerido = {
+        rotulo: "▶ Agora cite os vizinhos de " + secretoD.nome,
+        acao: function () {
+          SITE.rastrear("diario_seguinte", { modo: "cerco" });
+          iniciarPreset("cerco", { alvo: secretoD.nome + ", " + secretoD.uf });
+        },
+      };
+      ultimoResultado = { texto: textoDiario(diarioAtual.n, resD, seq), url: urlDiario() };
       clearInterval(relogioDiario);
       relogioDiario = setInterval(function () {
         var r = $("diario-relogio");
@@ -3557,9 +3636,16 @@
   // configuração, então o link carrega a chave (e o recorde de quem enviou
   // como marca a bater).
   // ------------------------------------------------------------------
+  function baseDosLinks() {
+    return /^https?:/.test(location.protocol) ? location.href.split("#")[0] : SITE.dominio;
+  }
+  // o link do Desafio do dia abre o desafio da data em que for aberto; vai
+  // sem ?parâmetros, que são de como quem compartilha chegou aqui
+  function urlDiario() {
+    return baseDosLinks().split("?")[0].replace(/\/?$/, "/").replace(/\.html\/$/, ".html") + "#diario";
+  }
   function urlDesafio(chave, pct, semente) {
-    var base = /^https?:/.test(location.protocol) ? location.href.split("#")[0] : SITE.dominio;
-    var url = base + "#d=" + encodeURIComponent(chave);
+    var url = baseDosLinks() + "#d=" + encodeURIComponent(chave);
     if (typeof pct === "number") url += "&rec=" + (Math.round(pct * 1000) / 10);
     if (semente !== null && semente !== undefined) url += "&seed=" + semente;
     return url;
@@ -3599,6 +3685,14 @@
   }
 
   function aplicarDesafioDaURL() {
+    if (location.hash === "#diario") {
+      // some da barra depois de usado: recarregar a página mais tarde (ou
+      // abrir o mesmo link de novo nesta aba) funciona como esperado
+      history.replaceState(null, "", location.pathname + location.search);
+      SITE.rastrear("diario_via_link", {});
+      iniciarDiario();
+      return;
+    }
     if (location.hash.indexOf("#d=") !== 0) return;
     var partes = location.hash.slice(3).split("&");
     var chave = decodeURIComponent(partes[0]);
@@ -3934,7 +4028,7 @@
     faixas: { tipo: "cfg-faixas-tipo", largura: "cfg-faixas-largura", top: "cfg-faixas-topn", limite: "cfg-faixas-limite" },
     ondestou: { pool: "cfg-onde-pool" },
     clique: { pool: "cfg-clique-pool", rodadas: "cfg-clique-rodadas" },
-    cerco: { pool: "cfg-cerco-pool" },
+    cerco: { pool: "cfg-cerco-pool", alvo: "cfg-cerco-alvo" },
     ponte: { pool: "cfg-ponte-pool" },
     mancha: { limite: "cfg-mancha-limite", tempo: "cfg-mancha-tempo" },
     maiormenor: { formato: "cfg-mm-formato", metrica: "cfg-mm-metrica", rodadas: "cfg-mm-rodadas", pool: "cfg-mm-pool" },

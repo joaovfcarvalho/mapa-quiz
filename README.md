@@ -36,6 +36,11 @@ resultado vira uma linha de emojis para compartilhar (🟩 até 50 km, 🟨 até
 dias seguidos vencidos formam a sequência 🔥. O sorteio é determinístico
 (semente = número do dia desde 1º/9/2026), então não depende de servidor.
 
+O texto compartilhado leva o link `mapaquiz.com.br/#diario`, que abre direto o
+desafio da data em que for aberto. No fim, a tela mostra os seus números (dias
+jogados, acertos, melhor sequência e em quantos palpites você costuma achar) e
+convida para o Cerco do município secreto.
+
 ## Modos de jogo
 
 **1. Círculos por distância** — chute cidades; cada palpite cobre todos os
@@ -192,6 +197,7 @@ Na primeira visita um tutorial guiado (holofote sobre cada parte da tela)
 apresenta o Desafio do dia, o convite do seu estado, o catálogo de modos, os três botões do mapa (🛰️ Satélite,
 ● Pontos, ⬡ Formas), o zoom, a digitação e os recordes. Ele volta pelo botão
 ❔ Como jogar, no topo.
+
 ## Outros modos: bairros e rios
 
 O menu **Outros modos** no topo reúne **Rios do Brasil** e **Bairros do Rio**,
@@ -283,7 +289,7 @@ nome você sabe mas põe longe do lugar. A contagem antiga (`mapaquiz.citadas.v1
 
 ## Mapa de densidade de municípios
 
-Fora do jogo (sem link na navegação), a página `densidade.html` mostra um
+Fora do jogo (em **Outros modos**), a página `densidade.html` mostra um
 mapa de calor do Brasil: cada ponto do território é colorido pela quantidade
 de municípios (sedes municipais) existentes num raio de X km dele — raio
 ajustável de 20 a 500 km. Passe o mouse para ler o valor em qualquer ponto e
@@ -362,6 +368,9 @@ habitantes, 0,004% do país) que perdem a geometria na limpeza topológica.
 
 - Digite o nome da cidade e aperte Enter. Acentos, maiúsculas, hífens e até
   espaços são ignorados (`sao jose dos campos` e `riodejaneiro` funcionam).
+- Errou a grafia? O jogo pergunta "Você quis dizer…?" e o nome sugerido já
+  vale como palpite. Nos modos em que lembrar o nome é o jogo (Top N, Faixas,
+  Maratona e os de divisas), só com uma letra de diferença.
 - Se houver mais de um município com o mesmo nome, especifique a UF:
   `Bom Jesus, RS` (ou `bom jesus rs`).
 - Zoom pelos botões +/− no canto do mapa ou pela roda do mouse; arrastar
@@ -575,11 +584,13 @@ mapa-quiz/
 ├── privacidade.html    # política de privacidade (LGPD, Analytics, AdSense, conta Google)
 ├── rios.html           # quiz dos rios do Brasil
 ├── estatisticas.html   # mapa dos seus pontos cegos
-├── densidade.html      # mapa de densidade de municípios (fora da navegação)
+├── bairros-rio.html    # quiz dos bairros do Rio
+├── densidade.html      # mapa de densidade de municípios
 ├── censo-areas.html    # população/densidade por área de ponderação (Censo 2022)
 ├── censo-setores.html  # população/densidade por setor censitário (Censo 2022)
-├── CNAME, robots.txt, sitemap.xml, manifest.webmanifest
-├── css/style.css
+├── CNAME, ads.txt, robots.txt, sitemap.xml, manifest.webmanifest
+├── sw.js               # service worker: o jogo abre sem internet após a 1ª visita
+├── css/                # style.css (geral), censo.css, bairros-rio.css
 ├── fonts/              # Sora (OFL), hospedada localmente
 ├── img/                # ícone, silhueta do Brasil e imagem de compartilhamento
 ├── js/
@@ -588,21 +599,24 @@ mapa-quiz/
 │   ├── geo.js          # haversine, rumo, círculos geodésicos, projeção
 │   ├── dados.js        # índice de municípios + busca/normalização de nomes
 │   ├── modos.js        # motores dos 13 modos de jogo + grafo de divisas + sorteio com semente
+│   ├── diario.js       # calendário e sorteio do Desafio do dia
 │   ├── recordes.js     # recordes no localStorage (com versão das regras/dados)
 │   ├── conhecimento.js # o que o jogador sabe de cada município, por dimensão
 │   ├── conta.js        # entrar com Google + sincronização pelo Drive (appdata)
 │   ├── rios.js         # quiz dos rios: busca, placar e mapa próprio
+│   ├── bairros-rio.js  # quiz dos bairros (com bairros-metricas.js e bairros-ra.js)
 │   ├── densidade.js    # cálculo e desenho do mapa de densidade
 │   ├── censo-topo.js   # decodificador da malha topológica do Censo
 │   ├── censo-mapa.js   # câmera, coroplético e barras 3D dos mapas do Censo
 │   ├── censo-pagina.js # painel, legenda, busca e carregamento das duas páginas
 │   ├── estatisticas.js # mapa e listas dos pontos cegos
+│   ├── navegacao.js    # menu "Outros modos"
 │   ├── tutorial.js     # tutorial guiado
 │   └── app.js          # interface, mapa SVG, zoom/pan, Desafio do dia, backup
 ├── data/               # dados embutidos (gerados)
 ├── tests/              # testes node:test (npm test)
 ├── .github/workflows/  # CI: sintaxe + testes
-└── tools/              # build_data.py, build_censo.py, build_satelite.py, build_rios.py, build_marca.py, og.html
+└── tools/              # geradores dos dados e das imagens, e testes dos bairros
 ```
 
 ## Publicação e domínio

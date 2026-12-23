@@ -47,3 +47,21 @@ test("os secretos de dias conhecidos não mudam", () => {
   assert.equal(secreto(32), 1502400); // 02/10/2026: Castanhal (PA)
   assert.equal(secreto(100), 3303500);
 });
+
+test("estatísticas: jogados, vitórias, melhor sequência e faixas de palpites", () => {
+  const dia = (palpites, venceu, extra) => Object.assign({ dists: Array(palpites).fill(1), dicas: 0, venceu }, extra);
+  const e = DIARIO.estatisticas({
+    "2026-10-01": dia(2, true),               // vira o mês sem quebrar a sequência
+    "2026-09-30": dia(5, true),
+    "2026-09-29": dia(3, true, { dicas: 1 }), // dica conta como palpite
+    "2026-10-02": dia(4, false),
+    "2026-10-03": dia(20, true),
+    "2026-10-05": dia(1, true),               // pulou o dia 4
+    "2026-10-06": dia(3, false, { emAndamento: true }),
+  });
+  assert.equal(e.jogados, 6);
+  assert.equal(e.vitorias, 5);
+  assert.equal(e.melhorSequencia, 3);
+  assert.deepEqual(Array.from(e.faixas), [2, 2, 0, 0, 1]);
+  assert.equal(DIARIO.estatisticas({}).jogados, 0);
+});
