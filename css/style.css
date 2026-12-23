@@ -1052,6 +1052,9 @@ dialog.modal::backdrop { background: transparent; }
   body.jogo-ativo header { display: none; }
   body.jogo-ativo main { position: relative; overflow: hidden; }
   body.jogo-ativo #mapa-wrap { order: -1; flex: 0 0 auto; min-height: 0; height: 46vh; height: 46dvh; padding: 62px 0 6px; }
+  /* celular baixo: o mapa encolhe e sobra largura; ele vai para a direita e
+     deixa a sobra para os botões, em vez de ficar debaixo deles */
+  body.jogo-ativo #mapa-wrap { padding-left: clamp(0px, calc(100vw - 46dvh), 84px); }
   body.jogo-ativo #painel { position: static; flex: 1; min-height: 0; max-height: none; border-width: 2px 0 0; }
   body.jogo-ativo #jogo-topo {
     position: absolute;
@@ -1085,16 +1088,16 @@ dialog.modal::backdrop { background: transparent; }
   #placar-grande > span { display: inline; }
 
   /* camadas: Formas sempre à mão, o resto atrás do botão */
-  #botoes-mapa { top: 64px; right: 8px; width: auto; }
-  body.jogo-ativo #botoes-mapa:not(.aberto) { display: flex; }
+  /* canto de baixo à esquerda, em cima do zoom: é onde o mapa do Brasil não
+     tem município nenhum para encobrir */
+  #botoes-mapa { top: auto; right: auto; left: 8px; bottom: 54px; width: 136px; }
   body.jogo-ativo #botoes-mapa:not(.aberto) > :not(#btn-formas):not(#btn-camadas) { display: none; }
-  #botoes-mapa:not(.aberto) button { border-top: none; }
+  #botoes-mapa:not(.aberto) #btn-formas { border-top: none; }
   .titulo-camadas { display: none; }
   #cores-formas .titulo-camadas { display: block; }
   #btn-camadas { display: block !important; order: 2; }
-  #botoes-mapa:not(.aberto) #btn-camadas { border-left: 1px solid var(--fio); }
   /* abertas, em duas colunas: cabem acima da folha com alvos de 44px */
-  #botoes-mapa.aberto { display: grid; grid-template-columns: 1fr 1fr; width: 268px; z-index: 6; }
+  #botoes-mapa.aberto { top: 64px; bottom: auto; display: grid; grid-template-columns: 1fr 1fr; width: 268px; z-index: 6; }
   #botoes-mapa.aberto #btn-camadas { order: -1; }
   #botoes-mapa.aberto #btn-camadas::after { content: " ✕"; }
   #cores-formas { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; }
@@ -1102,11 +1105,24 @@ dialog.modal::backdrop { background: transparent; }
   #botoes-mapa.aberto ~ #legendas { display: none; }
   #botoes-zoom { left: 8px; bottom: 8px; }
   #botoes-zoom button { width: 44px; height: 44px; }
-  #legendas { right: 8px; bottom: 8px; width: 130px; }
-  .legenda { padding: 5px 8px; font-size: 12px; }
-  .legenda .tons { grid-auto-rows: 5px; row-gap: 1px; margin: 3px 0; }
-  .legenda .grad { height: 8px; margin: 4px 0 2px; }
+  /* a legenda é uma linha só, com as pontas ao lado da escala: abaixo do Sul,
+     sem encobrir os palpites do Sudeste */
+  #legendas { right: 8px; bottom: 8px; width: auto; }
+  .legenda:not([hidden]) { display: flex; align-items: center; gap: 6px; padding: 2px 7px; font-size: 12px; line-height: 16px; }
+  .legenda .grad, .legenda .tons { order: 1; width: 52px; height: 8px; margin: 0; }
+  .legenda .tons { grid-auto-rows: 3px; row-gap: 1px; height: auto; }
+  .legenda .pontas { display: contents; }
+  .legenda .pontas span:last-child { order: 2; }
+  .legenda:not(#legenda-estado) > b, #legenda-estado .pontas { display: none; }
   #recentes-maratona { display: none; } /* o último acerto está na resposta e no mapa */
+}
+
+/* celular baixo: o mapa é menor, então a caixa também é (Formas fica a um
+   toque, dentro de Camadas) e a escala da legenda encurta */
+@media (max-width: 900px) and (max-height: 740px) {
+  body.jogo-ativo #botoes-mapa:not(.aberto) #btn-formas { display: none; }
+  body.jogo-ativo #botoes-mapa:not(.aberto) #btn-camadas { border-top: none; }
+  .legenda .grad, .legenda .tons { width: 28px; }
 }
 
 /* celular estreito: os atalhos do topo ficam só com o ícone, ao lado da marca */
