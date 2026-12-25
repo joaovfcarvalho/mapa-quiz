@@ -22,6 +22,25 @@ test("escaparHtml: neutraliza marcação e aspas", () => {
   assert.equal(RECORDES.escaparHtml(3), "3");
 });
 
+// Placar e rótulo podem vir de um backup de terceiros: em innerHTML, só com
+// escape (na página dos rios o placar entrava cru e executava script).
+test("placar e rótulo de recorde nunca entram crus em innerHTML", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const dir = path.join(__dirname, "..", "js");
+  const crus = [];
+  let vistos = 0;
+  for (const f of fs.readdirSync(dir)) {
+    const fonte = fs.readFileSync(path.join(dir, f), "utf8");
+    for (const [trecho] of fonte.matchAll(/innerHTML\s*\+?=[\s\S]*?;\s*\n/g)) {
+      if (/\b(rec|r|recorde)\.(placar|rotulo)\b/.test(trecho)) vistos++;
+      if (/\+\s*(rec|r|recorde)\.(placar|rotulo)\b/.test(trecho)) crus.push(f + ": " + trecho.trim());
+    }
+  }
+  assert.ok(vistos >= 3); // a busca ainda encontra os usos conhecidos
+  assert.deepEqual(crus, []);
+});
+
 // ---- importarJson: validação ----
 test("recordes: importar só aceita campos conhecidos com os tipos certos", () => {
   const { RECORDES } = novoContexto();

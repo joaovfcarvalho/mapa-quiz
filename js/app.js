@@ -3839,7 +3839,9 @@
     }
     if (location.hash.indexOf("#d=") !== 0) return;
     var partes = location.hash.slice(3).split("&");
-    var chave = decodeURIComponent(partes[0]);
+    var chave;
+    // link cortado ou adulterado ("#d=%"): abre o jogo normalmente
+    try { chave = decodeURIComponent(partes[0]); } catch (e) { return; }
     var recAlvo = null;
     var sementeURL = null;
     partes.slice(1).forEach(function (p) {
