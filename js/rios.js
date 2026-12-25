@@ -202,7 +202,7 @@
     $("recorde-atual").hidden = !rec;
     if (rec) {
       $("recorde-atual").innerHTML = "Seu recorde nesta configuração: <b>" +
-        rec.pct.toFixed(1).replace(".", ",") + "%</b> dos km (" + rec.placar +
+        rec.pct.toFixed(1).replace(".", ",") + "%</b> dos km (" + RECORDES.escaparHtml(rec.placar) +
         ") em " + fmtTempo(rec.tempoSeg) + ".";
     }
   }
